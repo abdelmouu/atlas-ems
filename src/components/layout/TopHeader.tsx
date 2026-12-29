@@ -180,37 +180,36 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             </button>
           </div>
         </div>
+        {/* Mobile Compact 4-Tab Bar (< 768px) inside sticky header */}
+        <nav
+          aria-label="Mobile SCADA views"
+          className="md:hidden border-t border-border-subtle bg-canvas grid grid-cols-4"
+        >
+          {navItems.map((item) => {
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onSelectTab(item.id)}
+                data-tab-mobile={item.id}
+                className={`py-2 px-1 text-[11px] font-semibold flex items-center justify-center gap-1 border-r last:border-r-0 border-border-subtle ${
+                  isActive
+                    ? 'bg-instrument text-text-primary border-b-2 border-b-text-primary'
+                    : 'text-text-secondary'
+                }`}
+              >
+                <span className="truncate">{item.shortLabel}</span>
+                {item.badge !== undefined && item.badge > 0 && (
+                  <span className="tabular-nums-mono text-[9px] font-semibold px-1 py-0.5 bg-critical text-instrument leading-none">
+                    {item.badge}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
       </header>
-
-      {/* Mobile Fixed Bottom 4-Tab Navigation Bar (< 768px) */}
-      <nav
-        aria-label="Mobile SCADA views"
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 bg-surface border-t border-border-strong grid grid-cols-4"
-      >
-        {navItems.map((item) => {
-          const isActive = activeTab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onSelectTab(item.id)}
-              data-tab-mobile={item.id}
-              className={`py-2.5 px-1 text-[11px] font-semibold flex items-center justify-center gap-1 border-r last:border-r-0 border-border-subtle ${
-                isActive
-                  ? 'bg-instrument text-text-primary border-t-2 border-t-text-primary'
-                  : 'text-text-secondary'
-              }`}
-            >
-              <span className="truncate">{item.shortLabel}</span>
-              {item.badge !== undefined && item.badge > 0 && (
-                <span className="tabular-nums-mono text-[9px] font-semibold px-1 py-0.5 bg-critical text-instrument leading-none">
-                  {item.badge}
-                </span>
-              )}
-            </button>
-          );
-        })}
-      </nav>
     </>
   );
 };

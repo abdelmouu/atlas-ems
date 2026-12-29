@@ -66,7 +66,7 @@ export const SecondaryTelemetryChart: React.FC<SecondaryTelemetryChartProps> = (
               <CartesianGrid stroke="#EEF1F5" strokeDasharray="2 2" />
               <XAxis
                 dataKey="time"
-                interval={7}
+                minTickGap={34}
                 tick={{ fontSize: 11, fill: '#4B5663', fontFamily: "'IBM Plex Mono', monospace" }}
                 stroke="#8C9AA8"
               />

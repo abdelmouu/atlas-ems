@@ -177,7 +177,7 @@ export const PowerProfileChart: React.FC<PowerProfileChartProps> = ({
               <CartesianGrid stroke="#EEF1F5" strokeDasharray="2 2" />
               <XAxis
                 dataKey="time"
-                interval={7}
+                minTickGap={34}
                 tick={{ fontSize: 11, fill: '#4B5663', fontFamily: "'IBM Plex Mono', monospace" }}
                 stroke="#8C9AA8"
               />
@@ -185,7 +185,7 @@ export const PowerProfileChart: React.FC<PowerProfileChartProps> = ({
                 unit=" kW"
                 tick={{ fontSize: 11, fill: '#4B5663', fontFamily: "'IBM Plex Mono', monospace" }}
                 stroke="#8C9AA8"
-                width={64}
+                width={74}
               />
               <Tooltip
                 contentStyle={{

@@ -443,7 +443,7 @@ export const SingleLineDesktopSvg: React.FC<SingleLineDesktopSvgProps> = ({
           fontWeight="600"
           fontFamily="'IBM Plex Mono', monospace"
         >
-          {step.gridNetKw >= 0 ? '+' : ''}
+          {step.gridNetKw > 0.05 ? '+' : ''}
           {step.gridNetKw.toFixed(1)} kW
         </text>
         <text
@@ -819,12 +819,12 @@ export const SingleLineDesktopSvg: React.FC<SingleLineDesktopSvgProps> = ({
           visible={loadActive}
         />
 
-        <line x1={LOAD_X} y1={288} x2={LOAD_X} y2={334} stroke="#C4CDD6" strokeWidth={4} />
+        <line x1={LOAD_X} y1={288} x2={LOAD_X} y2={336} stroke="#C4CDD6" strokeWidth={4} />
         <line
           x1={LOAD_X}
           y1={288}
           x2={LOAD_X}
-          y2={334}
+          y2={336}
           stroke={isLoadShed ? '#DC2626' : loadActive ? '#14191F' : '#8C9AA8'}
           strokeWidth={2.5}
           className={loadActive ? 'scada-flow-active-fwd' : ''}

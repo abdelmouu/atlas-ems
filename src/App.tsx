@@ -175,7 +175,7 @@ export default function App() {
         t={t}
       />
 
-      <main className="flex-1 max-w-[1480px] w-full mx-auto px-3 py-3 pb-16 md:pb-4">
+      <main className="flex-1 max-w-[1480px] w-full mx-auto px-3 py-3">
         {activeTab === 'operations' && (
           <OperationsView step={currentStep} site={site} t={t} />
         )}

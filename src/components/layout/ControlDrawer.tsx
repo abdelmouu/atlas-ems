@@ -72,7 +72,7 @@ export const ControlDrawer: React.FC<ControlDrawerProps> = ({
 
   return (
     <div className="fixed inset-0 z-40 flex justify-end items-end md:items-stretch">
-      {/* Matte overlay (no backdrop-blur per ISA-101 anti-slop rules) */}
+      {/* Matte overlay */}
       <div
         className="fixed inset-0 bg-[#14191F]/35"
         onClick={onClose}

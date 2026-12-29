@@ -163,7 +163,7 @@ export const SingleLineMobileSvg: React.FC<SingleLineMobileSvgProps> = ({
           fontWeight="600"
           fontFamily="'IBM Plex Mono', monospace"
         >
-          {step.gridNetKw >= 0 ? '+' : ''}
+          {step.gridNetKw > 0.05 ? '+' : ''}
           {step.gridNetKw.toFixed(1)} kW ({step.tariffPeriod})
         </text>
 
