@@ -1,8 +1,8 @@
 # AtlasEMS Build Progress
 
 ## Status
-- Current Gate: **QA Gate 4 PASSED**
-- Next Gate: **Phase 5 / QA Gate 5 (Full Multi-View SCADA Dashboard, Control Drawer, i18n & Specs Modal)**
+- Current Gate: **QA Gate 5 PASSED**
+- Next Gate: **Phase 6 / QA Gate 6 (Final Ruthless QA Audit, Browser Verification & Build Report)**
 
 ## Gate Checkpoints
 
@@ -21,9 +21,12 @@
 - Completed independent fresh-context audit and fixed islanded load-shedding alarm classification (`ALM-LOAD-SHED-PCS` vs `ALM-LOAD-SHED-SOC`).
 
 ### QA Gate 4: Bespoke IEC 60617 SVG Schematics & Recharts Views [PASSED]
-- Implemented `SegmentedSocGauge.tsx` (10-segment physical indicator with teal/amber/red thresholds), `KpiTile.tsx`, `SingleLineDesktopSvg.tsx` (`viewBox="0 0 960 440"`), `SingleLineMobileSvg.tsx` (`viewBox="0 0 380 560"`), `PowerProfileChart.tsx` (fixed height `h-[380px] sm:h-[440px]`, tariff bands, fault markers, curtailment hatch, series visibility toggles), and `SecondaryTelemetryChart.tsx` (BESS SoC + PV Cell Temp).
-- Verified explicit coordinate anchors, zero label collisions, and flow animations halting strictly when `|P| < 0.1 kW`.
-- Verification: `npx tsc --noEmit` (0 errors), `npm run build` (built in 2.22s, 0 errors).
+- Implemented `SegmentedSocGauge.tsx`, `KpiTile.tsx`, `SingleLineDesktopSvg.tsx`, `SingleLineMobileSvg.tsx`, `PowerProfileChart.tsx`, and `SecondaryTelemetryChart.tsx`.
+- Verification: `npx tsc --noEmit` (0 errors), `npm run build` (0 errors).
 
-### QA Gate 5: Full Multi-View SCADA Dashboard, Control Drawer, i18n & Specs Modal [PENDING]
-### QA Gate 6: Final Ruthless QA Audit, Browser Verification & Build Report [PENDING]
+### QA Gate 5: Full Multi-View SCADA Dashboard, Control Drawer, i18n & Specs Modal [PASSED]
+- Implemented `TopHeader.tsx` (desktop 4-view tabs + mobile fixed bottom 4-tab bar + EN/FR toggle + Specs + Controls/Faults LED badge), `PlaybackBar.tsx` (`1x/5x/20x`, slider, strategy selector, CSV export), `ControlDrawer.tsx` (4 hardware-LED fault switches, presets, winter/summer, zero-export/Law 82-21, collapsible plant sizing), `SpecsModal.tsx` (full EN/FR equations + author footer), and all 4 views (`OperationsView.tsx`, `CurvesView.tsx`, `ComparisonView.tsx`, `AlarmsView.tsx`) assembled in `src/App.tsx`.
+- Locked boot state verified: `stepIndex = 46` (`11:30`), `isPlaying = true`, `1x`, `agadir_agro`, `peak_shaving`, `winter`, `zero_export`, `en`.
+- Verification: `npx tsc --noEmit` (0 errors), `npx vitest run` (4 suites, 26/26 passed), `npm run build` (0 errors).
+
+### QA Gate 6: Final Ruthless QA Audit, Browser Verification & Build Report [IN PROGRESS]
