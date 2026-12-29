@@ -1,0 +1,106 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-canvas: #E6EAEF;
+  --bg-surface: #F5F7F9;
+  --bg-instrument: #FFFFFF;
+  --bg-header-strip: #DCE2E8;
+  --grid-schematic: #EEF1F5;
+  --border-subtle: #C4CDD6;
+  --border-strong: #8C9AA8;
+  --text-primary: #14191F;
+  --text-secondary: #4B5663;
+  --color-pv: #D97706;
+  --color-bess: #0F766E;
+  --color-grid: #1D4ED8;
+  --color-curtailment: #7E22CE;
+  --color-critical: #DC2626;
+  --color-warning: #CA8A04;
+  --color-info: #2563EB;
+  --color-ok: #15803D;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    margin: 0;
+    padding: 0;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+}
+
+.tabular-nums-mono {
+  font-family: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp ISA-101 animated power flow dashes */
+@keyframes scada-flow-forward {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes scada-flow-reverse {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 24;
+  }
+}
+
+.scada-flow-active-fwd {
+  stroke-dasharray: 6 6;
+  animation-name: scada-flow-forward;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.scada-flow-active-rev {
+  stroke-dasharray: 6 6;
+  animation-name: scada-flow-reverse;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+/* Industrial range slider styling */
+input[type='range'].scada-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  background: var(--border-subtle);
+  border-radius: 2px;
+  outline: none;
+}
+
+input[type='range'].scada-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  background: var(--text-primary);
+  border: 1px solid var(--bg-instrument);
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+input[type='range'].scada-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  background: var(--text-primary);
+  border: 1px solid var(--bg-instrument);
+  border-radius: 2px;
+  cursor: pointer;
+}
