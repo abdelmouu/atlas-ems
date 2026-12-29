@@ -37,7 +37,7 @@ const AGADIR_AGRO_IRRADIANCE_WM2: readonly number[] = [
   0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
   // 06:00 - 08:45 (steps 24..35): sunrise around 06:45, clear Agadir morning
   0, 0, 0, 18, 72, 148, 238, 332, 426, 518, 606, 686,
-  // 09:00 - 11:45 (steps 36..47): rapid clear-sky climb; step 46 (11:30) = 925 W/m2
+  // 09:00 - 11:45 (steps 36..47): rapid clear-sky climb; step 46 (11:30) = 956 W/m2
   756, 814, 862, 898, 922, 938, 948, 954, 958, 960, 956, 946,
   // 12:00 - 14:45 (steps 48..59): strong midday plateau (peaking 960 W/m2)
   932, 912, 886, 854, 816, 772, 722, 666, 604, 536, 464, 388,
