@@ -116,7 +116,7 @@ export const SingleLineMobileSvg: React.FC<SingleLineMobileSvgProps> = ({
 
   return (
     <svg
-      viewBox="0 0 380 560"
+      viewBox="0 0 380 580"
       className="w-full h-auto block select-none bg-instrument"
       role="img"
       aria-label={t.scada.diagramTitle}
@@ -127,8 +127,8 @@ export const SingleLineMobileSvg: React.FC<SingleLineMobileSvgProps> = ({
         </pattern>
       </defs>
 
-      <rect x="0" y="0" width="380" height="560" fill="#FFFFFF" />
-      <rect x="0" y="0" width="380" height="560" fill="url(#scada-grid-mobile)" />
+      <rect x="0" y="0" width="380" height="580" fill="#FFFFFF" />
+      <rect x="0" y="0" width="380" height="580" fill="url(#scada-grid-mobile)" />
 
       {/* ================================================================= */}
       {/* TOP: ONEE 22 kV GRID -> TR-01 -> CB-01 -> BUSBAR                  */}
@@ -270,13 +270,13 @@ export const SingleLineMobileSvg: React.FC<SingleLineMobileSvgProps> = ({
       </g>
 
       {/* ================================================================= */}
-      {/* MIDDLE LEFT: PV ARRAY & CB-02                                     */}
+      {/* MIDDLE LEFT: PV ARRAY -> INV-01 -> CB-02 -> BUSBAR                */}
       {/* ================================================================= */}
       <g>
-        <line x1={PV_X} y1={288} x2={PV_X} y2={BUS_Y} stroke="#C4CDD6" strokeWidth={4} />
+        <line x1={PV_X} y1={304} x2={PV_X} y2={BUS_Y} stroke="#C4CDD6" strokeWidth={4} />
         <line
           x1={PV_X}
-          y1={288}
+          y1={304}
           x2={PV_X}
           y2={BUS_Y}
           stroke={pvActive ? '#D97706' : '#8C9AA8'}
@@ -291,27 +291,49 @@ export const SingleLineMobileSvg: React.FC<SingleLineMobileSvgProps> = ({
 
         <MobileIecBreaker
           x={PV_X}
-          yTop={226}
+          yTop={224}
           id="CB-02"
-          isOpen={false}
+          isOpen={step.isPvAntiIslandingTrip}
           isAlert={step.activeFaults.includes('pv_string_fault') || step.activeFaults.includes('inverter_derating')}
         />
 
-        {/* PV Card + IEC icon */}
-        <rect x="18" y="288" width="152" height="92" fill="#F5F7F9" stroke="#D97706" strokeWidth={1.5} />
-        <rect x="18" y="288" width="152" height="22" fill="#FEF3C7" stroke="#D97706" strokeWidth={1} />
-        <text x="94" y="304" textAnchor="middle" fill="#92400E" fontSize="13" fontWeight="700" fontFamily="'Space Grotesk', sans-serif">
+        {/* Compact Inverter Converter Tag INV-01 */}
+        <rect
+          x={PV_X - 36}
+          y={268}
+          width={72}
+          height={22}
+          fill="#FFFFFF"
+          stroke={step.activeFaults.includes('inverter_derating') ? '#CA8A04' : '#D97706'}
+          strokeWidth={1.4}
+        />
+        <text
+          x={PV_X}
+          y={283}
+          textAnchor="middle"
+          fill="#14191F"
+          fontSize="11.5"
+          fontWeight="600"
+          fontFamily="'IBM Plex Mono', monospace"
+        >
+          INV-01
+        </text>
+
+        {/* PV Card */}
+        <rect x="18" y="304" width="152" height="92" fill="#F5F7F9" stroke="#D97706" strokeWidth={1.5} />
+        <rect x="18" y="304" width="152" height="22" fill="#FEF3C7" stroke="#D97706" strokeWidth={1} />
+        <text x="94" y="320" textAnchor="middle" fill="#92400E" fontSize="13" fontWeight="700" fontFamily="'Space Grotesk', sans-serif">
           SOLAR PV
         </text>
-        <text x="94" y="332" textAnchor="middle" fill="#14191F" fontSize="16" fontWeight="600" fontFamily="'IBM Plex Mono', monospace">
+        <text x="94" y="348" textAnchor="middle" fill="#14191F" fontSize="16" fontWeight="600" fontFamily="'IBM Plex Mono', monospace">
           {step.pvUsedKw.toFixed(1)} kW
         </text>
-        <text x="94" y="352" textAnchor="middle" fill="#4B5663" fontSize="13" fontFamily="'IBM Plex Mono', monospace">
+        <text x="94" y="368" textAnchor="middle" fill="#4B5663" fontSize="13" fontFamily="'IBM Plex Mono', monospace">
           {step.effectiveIrradianceWm2.toFixed(0)} W/m²
         </text>
         <text
           x="94"
-          y="372"
+          y="388"
           textAnchor="middle"
           fill={step.pvCurtailedKw > 0.1 ? '#7E22CE' : '#4B5663'}
           fontSize="13"
@@ -322,13 +344,13 @@ export const SingleLineMobileSvg: React.FC<SingleLineMobileSvgProps> = ({
       </g>
 
       {/* ================================================================= */}
-      {/* MIDDLE RIGHT: BESS & CB-03                                        */}
+      {/* MIDDLE RIGHT: BESS -> PCS-01 -> CB-03 -> BUSBAR                   */}
       {/* ================================================================= */}
       <g>
-        <line x1={BESS_X} y1={288} x2={BESS_X} y2={BUS_Y} stroke="#C4CDD6" strokeWidth={4} />
+        <line x1={BESS_X} y1={304} x2={BESS_X} y2={BUS_Y} stroke="#C4CDD6" strokeWidth={4} />
         <line
           x1={BESS_X}
-          y1={288}
+          y1={304}
           x2={BESS_X}
           y2={BUS_Y}
           stroke={bessActive ? '#0F766E' : '#8C9AA8'}
@@ -343,26 +365,48 @@ export const SingleLineMobileSvg: React.FC<SingleLineMobileSvgProps> = ({
 
         <MobileIecBreaker
           x={BESS_X}
-          yTop={226}
+          yTop={224}
           id="CB-03"
-          isOpen={false}
+          isOpen={site.bessCapacityKwh <= 0 || site.bessMaxPowerKw <= 0}
           isAlert={step.socEndPct <= site.socMinPct + 0.05}
         />
 
+        {/* Compact Bidirectional Converter Tag PCS-01 */}
+        <rect
+          x={BESS_X - 36}
+          y={268}
+          width={72}
+          height={22}
+          fill="#FFFFFF"
+          stroke="#0F766E"
+          strokeWidth={1.4}
+        />
+        <text
+          x={BESS_X}
+          y={283}
+          textAnchor="middle"
+          fill="#14191F"
+          fontSize="11.5"
+          fontWeight="600"
+          fontFamily="'IBM Plex Mono', monospace"
+        >
+          PCS-01
+        </text>
+
         {/* BESS Card */}
-        <rect x="210" y="288" width="152" height="92" fill="#F5F7F9" stroke="#0F766E" strokeWidth={1.5} />
-        <rect x="210" y="288" width="152" height="22" fill="#CCFBF1" stroke="#0F766E" strokeWidth={1} />
-        <text x="286" y="304" textAnchor="middle" fill="#115E59" fontSize="13" fontWeight="700" fontFamily="'Space Grotesk', sans-serif">
+        <rect x="210" y="304" width="152" height="92" fill="#F5F7F9" stroke="#0F766E" strokeWidth={1.5} />
+        <rect x="210" y="304" width="152" height="22" fill="#CCFBF1" stroke="#0F766E" strokeWidth={1} />
+        <text x="286" y="320" textAnchor="middle" fill="#115E59" fontSize="13" fontWeight="700" fontFamily="'Space Grotesk', sans-serif">
           BESS | {bessBadge}
         </text>
-        <text x="286" y="332" textAnchor="middle" fill="#14191F" fontSize="16" fontWeight="600" fontFamily="'IBM Plex Mono', monospace">
+        <text x="286" y="348" textAnchor="middle" fill="#14191F" fontSize="16" fontWeight="600" fontFamily="'IBM Plex Mono', monospace">
           {step.bessNetKw > 0.05 ? '+' : ''}
           {step.bessNetKw.toFixed(1)} kW
         </text>
-        <text x="286" y="354" textAnchor="middle" fill={socColor} fontSize="14" fontWeight="600" fontFamily="'IBM Plex Mono', monospace">
+        <text x="286" y="370" textAnchor="middle" fill={socColor} fontSize="14" fontWeight="600" fontFamily="'IBM Plex Mono', monospace">
           SoC {step.socEndPct.toFixed(1)}%
         </text>
-        <text x="286" y="372" textAnchor="middle" fill="#4B5663" fontSize="13" fontFamily="'IBM Plex Mono', monospace">
+        <text x="286" y="388" textAnchor="middle" fill="#4B5663" fontSize="13" fontFamily="'IBM Plex Mono', monospace">
           EFC {step.cumulativeEfc.toFixed(2)}
         </text>
       </g>
@@ -371,12 +415,12 @@ export const SingleLineMobileSvg: React.FC<SingleLineMobileSvgProps> = ({
       {/* BOTTOM CENTER: BUSBAR CENTER DROP -> CB-04 -> INDUSTRIAL LOAD     */}
       {/* ================================================================= */}
       <g>
-        <line x1={LOAD_X} y1={BUS_Y} x2={LOAD_X} y2={458} stroke="#C4CDD6" strokeWidth={4} />
+        <line x1={LOAD_X} y1={BUS_Y} x2={LOAD_X} y2={474} stroke="#C4CDD6" strokeWidth={4} />
         <line
           x1={LOAD_X}
           y1={BUS_Y}
           x2={LOAD_X}
-          y2={458}
+          y2={474}
           stroke={isLoadShed ? '#DC2626' : loadActive ? '#14191F' : '#8C9AA8'}
           strokeWidth={2.5}
           className={loadActive ? 'scada-flow-active-fwd' : ''}
@@ -389,7 +433,7 @@ export const SingleLineMobileSvg: React.FC<SingleLineMobileSvgProps> = ({
 
         <MobileIecBreaker
           x={LOAD_X}
-          yTop={406}
+          yTop={422}
           id="CB-04"
           isOpen={false}
           isAlert={isLoadShed}
@@ -397,16 +441,16 @@ export const SingleLineMobileSvg: React.FC<SingleLineMobileSvgProps> = ({
 
         <rect
           x="52"
-          y="458"
+          y="474"
           width="276"
-          height="84"
+          height="88"
           fill={isLoadShed ? '#FEE2E2' : '#F5F7F9'}
           stroke={isLoadShed ? '#DC2626' : '#14191F'}
           strokeWidth={1.6}
         />
         <rect
           x="52"
-          y="458"
+          y="474"
           width="276"
           height="22"
           fill={isLoadShed ? '#FECACA' : '#DCE2E8'}
@@ -415,7 +459,7 @@ export const SingleLineMobileSvg: React.FC<SingleLineMobileSvgProps> = ({
         />
         <text
           x={LOAD_X}
-          y="474"
+          y="490"
           textAnchor="middle"
           fill="#14191F"
           fontSize="13"
@@ -426,7 +470,7 @@ export const SingleLineMobileSvg: React.FC<SingleLineMobileSvgProps> = ({
         </text>
         <text
           x={LOAD_X}
-          y="504"
+          y="520"
           textAnchor="middle"
           fill="#14191F"
           fontSize="17"
@@ -437,7 +481,7 @@ export const SingleLineMobileSvg: React.FC<SingleLineMobileSvgProps> = ({
         </text>
         <text
           x={LOAD_X}
-          y="528"
+          y="544"
           textAnchor="middle"
           fill={isLoadShed ? '#DC2626' : '#4B5663'}
           fontSize="13"

@@ -241,21 +241,21 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({ comparison, t })
       {
         scenario: t.comparison.gridOnly,
         hc: Number(g.costBreakdown.hcImportCostMad.toFixed(2)),
-        hp: Number(g.costBreakdown.hpImportCostMad.toFixed(2)),
+        hpl: Number(g.costBreakdown.hplImportCostMad.toFixed(2)),
         hpt: Number(g.costBreakdown.hptImportCostMad.toFixed(2)),
         exportCredit: Number(g.costBreakdown.exportCreditMad.toFixed(2)),
       },
       {
         scenario: t.comparison.pvOnly,
         hc: Number(p.costBreakdown.hcImportCostMad.toFixed(2)),
-        hp: Number(p.costBreakdown.hpImportCostMad.toFixed(2)),
+        hpl: Number(p.costBreakdown.hplImportCostMad.toFixed(2)),
         hpt: Number(p.costBreakdown.hptImportCostMad.toFixed(2)),
         exportCredit: Number(p.costBreakdown.exportCreditMad.toFixed(2)),
       },
       {
         scenario: atlasHeaderLabel,
         hc: Number(e.costBreakdown.hcImportCostMad.toFixed(2)),
-        hp: Number(e.costBreakdown.hpImportCostMad.toFixed(2)),
+        hpl: Number(e.costBreakdown.hplImportCostMad.toFixed(2)),
         hpt: Number(e.costBreakdown.hptImportCostMad.toFixed(2)),
         exportCredit: Number(e.costBreakdown.exportCreditMad.toFixed(2)),
       },
@@ -417,13 +417,13 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({ comparison, t })
                   />
                 </Bar>
                 <Bar
-                  dataKey="hp"
-                  name={t.comparison.chartSeries.hpCost}
+                  dataKey="hpl"
+                  name={t.comparison.chartSeries.hplCost}
                   fill="#D97706"
                   isAnimationActive={false}
                 >
                   <LabelList
-                    dataKey="hp"
+                    dataKey="hpl"
                     position="top"
                     formatter={formatBarLabel}
                     style={{

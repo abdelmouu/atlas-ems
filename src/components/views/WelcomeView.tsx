@@ -51,7 +51,7 @@ const MiniSubstationSvg: React.FC = () => {
         viewBox="0 0 420 278"
         className="w-full h-auto block select-none bg-instrument"
         role="img"
-        aria-label="IEC 60617 Single-Line Substation Preview"
+        aria-label="Simplified Single-Line Substation Preview"
       >
         <defs>
           <pattern id="welcome-mini-grid" width="20" height="20" patternUnits="userSpaceOnUse">
@@ -79,7 +79,7 @@ const MiniSubstationSvg: React.FC = () => {
 
           <line x1={GRID_X} y1="30" x2={GRID_X} y2="40" stroke="#8C9AA8" strokeWidth="2.2" />
 
-          {/* IEC 60617 Two-Winding Transformer */}
+          {/* Two-Winding Transformer */}
           <circle cx={GRID_X} cy="48" r="8" fill="#FFFFFF" stroke="#14191F" strokeWidth="1.5" />
           <circle cx={GRID_X} cy="59" r="8" fill="none" stroke="#14191F" strokeWidth="1.5" />
           <text
@@ -107,7 +107,7 @@ const MiniSubstationSvg: React.FC = () => {
             IDLE
           </text>
           <text x="256" y="84" fill="#15803D" fontSize="8.5" fontFamily="'IBM Plex Mono', monospace">
-            LIMIT ≤ 350 kW
+            LIMIT ≤ 350 kW eq.
           </text>
         </g>
 
@@ -121,7 +121,7 @@ const MiniSubstationSvg: React.FC = () => {
             400 V AC BUS
           </text>
           <text x="398" y="106" textAnchor="end" fill="#4B5663" fontSize="9" fontFamily="'IBM Plex Mono', monospace">
-            11:30 | HP
+            11:30 | HPL
           </text>
         </g>
 
@@ -276,10 +276,10 @@ export const WelcomeView: React.FC<WelcomeViewProps> = ({
   const [showTour, setShowTour] = useState(false);
 
   const tariffSegments = [
-    { label: 'HC', rate: '0.7131 MAD', widthPct: (7 / 24) * 100, bg: '#DBEAFE', text: '#1E40AF' },
-    { label: 'HP', rate: '0.9736 MAD', widthPct: (10 / 24) * 100, bg: '#FEF3C7', text: '#92400E' },
-    { label: 'HPT', rate: '1.3645 MAD', widthPct: (5 / 24) * 100, bg: '#FEE2E2', text: '#991B1B' },
-    { label: 'HC', rate: '0.71', widthPct: (2 / 24) * 100, bg: '#DBEAFE', text: '#1E40AF' },
+    { label: 'HC', rate: '0.7398 MAD', widthPct: (7 / 24) * 100, bg: '#DBEAFE', text: '#1E40AF' },
+    { label: 'HPL', rate: '1.0101 MAD', widthPct: (10 / 24) * 100, bg: '#FEF3C7', text: '#92400E' },
+    { label: 'HPT', rate: '1.4157 MAD', widthPct: (5 / 24) * 100, bg: '#FEE2E2', text: '#991B1B' },
+    { label: 'HC', rate: '0.74', widthPct: (2 / 24) * 100, bg: '#DBEAFE', text: '#1E40AF' },
   ];
 
   const pillColors = ['#D97706', '#0F766E', '#1D4ED8'];

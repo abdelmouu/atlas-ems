@@ -40,7 +40,7 @@ export const PlaybackBar: React.FC<PlaybackBarProps> = ({
   const periodBadgeStyle =
     currentStep.tariffPeriod === 'HPT'
       ? 'bg-[#FEE2E2] text-critical border-critical'
-      : currentStep.tariffPeriod === 'HP'
+      : currentStep.tariffPeriod === 'HPL'
         ? 'bg-[#FEF3C7] text-[#92400E] border-pv'
         : 'bg-[#DBEAFE] text-grid border-grid';
 

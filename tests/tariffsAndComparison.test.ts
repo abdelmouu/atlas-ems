@@ -90,10 +90,10 @@ describe('Export Policies, 3-Scenario Comparison & CSV Export', () => {
     );
     expect(comp.atlasEms.summary.co2AvoidedKg).toBeGreaterThan(0);
 
-    // Daily Energy Cost must strictly equal HC + HP + HPT import cost - Export credit (NO monthly penalty added)
+    // Daily Energy Cost must strictly equal HC + HPL + HPT import cost - Export credit (NO monthly penalty added)
     for (const scenario of [comp.gridOnly, comp.pvOnly, comp.atlasEms]) {
       const cb = scenario.summary.costBreakdown;
-      const sumCost = cb.hcImportCostMad + cb.hpImportCostMad + cb.hptImportCostMad - cb.exportCreditMad;
+      const sumCost = cb.hcImportCostMad + cb.hplImportCostMad + cb.hptImportCostMad - cb.exportCreditMad;
       expect(scenario.summary.dailyEnergyCostMad).toBeCloseTo(sumCost, 6);
     }
   });

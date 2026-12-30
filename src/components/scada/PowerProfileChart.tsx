@@ -67,19 +67,19 @@ export const PowerProfileChart: React.FC<PowerProfileChartProps> = ({
 
   const currentTime = steps[currentStepIndex]?.timeLabel ?? '11:30';
 
-  // Tariff ReferenceArea bands based on active season
+  // Tariff ReferenceArea bands based on active season (GMT basis)
   const tariffBands = useMemo(() => {
     if (season === 'winter') {
       return [
         { x1: '00:00', x2: '07:00', fill: '#DBEAFE', opacity: 0.25, label: 'HC' },
-        { x1: '07:00', x2: '17:00', fill: '#FEF3C7', opacity: 0.2, label: 'HP' },
+        { x1: '07:00', x2: '17:00', fill: '#FEF3C7', opacity: 0.2, label: 'HPL' },
         { x1: '17:00', x2: '22:00', fill: '#FEE2E2', opacity: 0.3, label: 'HPT' },
         { x1: '22:00', x2: '23:45', fill: '#DBEAFE', opacity: 0.25, label: 'HC' },
       ];
     }
     return [
       { x1: '00:00', x2: '07:00', fill: '#DBEAFE', opacity: 0.25, label: 'HC' },
-      { x1: '07:00', x2: '18:00', fill: '#FEF3C7', opacity: 0.2, label: 'HP' },
+      { x1: '07:00', x2: '18:00', fill: '#FEF3C7', opacity: 0.2, label: 'HPL' },
       { x1: '18:00', x2: '23:00', fill: '#FEE2E2', opacity: 0.3, label: 'HPT' },
       { x1: '23:00', x2: '23:45', fill: '#DBEAFE', opacity: 0.25, label: 'HC' },
     ];
@@ -109,7 +109,7 @@ export const PowerProfileChart: React.FC<PowerProfileChartProps> = ({
           </span>
           <span className="inline-flex items-center gap-1">
             <span className="w-2.5 h-2.5 border border-[#D97706]/70 bg-[#FDE68A]" />
-            HP
+            HPL
           </span>
           <span className="inline-flex items-center gap-1">
             <span className="w-2.5 h-2.5 border border-[#DC2626]/70 bg-[#FECACA]" />

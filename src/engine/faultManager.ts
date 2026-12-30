@@ -94,7 +94,7 @@ export function getFaultTransitionAlarms(
             source: 'METEO-01',
             code: 'ALM-PV-CLOUD',
             messageEn: 'Cloud transient detected: irradiance dropped by 70% for 1 hour.',
-            messageFr: 'Passage nuageux detecte : irradiance reduite de 70% pendant 1 heure.',
+            messageFr: 'Passage nuageux détecté : irradiance réduite de 70% pendant 1 heure.',
           });
           break;
         case 'pv_string_fault':
@@ -106,7 +106,7 @@ export function getFaultTransitionAlarms(
             source: 'PV-DC-BUS',
             code: 'ALM-PV-STR',
             messageEn: 'PV string combiner fault: -25% DC array output capacity.',
-            messageFr: 'Defaut boite de jonction string PV : perte de 25% de puissance DC.',
+            messageFr: 'Défaut boîte de jonction string PV : perte de 25% de puissance DC.',
           });
           break;
         case 'inverter_derating':
@@ -118,7 +118,7 @@ export function getFaultTransitionAlarms(
             source: 'INV-01',
             code: 'ALM-INV-DERATE',
             messageEn: 'Inverter thermal derating active: AC output capped at 60% nominal.',
-            messageFr: 'Derating thermique onduleur actif : sortie AC bridee a 60% nominal.',
+            messageFr: 'Déclassement thermique onduleur actif : sortie AC bridée à 60% nominal.',
           });
           break;
         case 'grid_outage':
@@ -130,7 +130,7 @@ export function getFaultTransitionAlarms(
             source: 'CB-01 / ONEE',
             code: 'ALM-GRID-LOSS',
             messageEn: 'ONEE 22 kV grid outage: CB-01 tripped OPEN, microgrid operating ISLANDED.',
-            messageFr: 'Coupure reseau ONEE 22 kV : disjoncteur CB-01 OUVERT, fonctionnement ILOTE.',
+            messageFr: 'Coupure réseau ONEE 22 kV : disjoncteur CB-01 OUVERT, fonctionnement en îlotage.',
           });
           break;
       }

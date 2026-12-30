@@ -3,7 +3,8 @@ export type Language = 'en' | 'fr';
 export interface Translations {
   appName: string;
   appSubtitle: string;
-  gridStatusOnline: string;
+  gridStatusSimMobile: string;
+  gridStatusSimDesktop: string;
   gridStatusIslanded: string;
   tabs: {
     operations: string;
@@ -53,6 +54,7 @@ export interface Translations {
     summer: string;
     winterWindow: string;
     summerWindow: string;
+    gmtNote: string;
   };
   exportModes: {
     zero_export: string;
@@ -118,6 +120,7 @@ export interface Translations {
     efc: string;
     oneeGrid: string;
     subscribedLimit: string;
+    subscribedEqUnit: string;
     overshoot: string;
     tariffRate: string;
     apparentPower: string;
@@ -135,6 +138,8 @@ export interface Translations {
     industrialLoadLabel: string;
     balanceCheck: string;
     stepCost: string;
+    dispatchTraceLabel: string;
+    balanceOk: string;
   };
   curves: {
     primaryTitle: string;
@@ -153,7 +158,7 @@ export interface Translations {
     };
     tariffBands: {
       HC: string;
-      HP: string;
+      HPL: string;
       HPT: string;
     };
     faultMarker: string;
@@ -187,7 +192,7 @@ export interface Translations {
     socValuationFootnote: string;
     chartSeries: {
       hcCost: string;
-      hpCost: string;
+      hplCost: string;
       hptCost: string;
       exportCredit: string;
     };
@@ -218,6 +223,7 @@ export interface Translations {
     title: string;
     subtitle: string;
     close: string;
+    tariffMetaTitle: string;
     sections: {
       pvTitle: string;
       pvBody: string[];
@@ -231,6 +237,8 @@ export interface Translations {
       law8221Body: string[];
       valuationTitle: string;
       valuationBody: string[];
+      assumptionsTitle: string;
+      assumptionsBody: string[];
     };
     footerCredit: string;
   };
@@ -256,8 +264,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
   en: {
     appName: 'AtlasEMS',
     appSubtitle: 'Industrial SCADA & EMS Simulator',
-    gridStatusOnline: 'ONLINE 22 kV',
-    gridStatusIslanded: 'ISLANDED',
+    gridStatusSimMobile: 'SIM · 22 kV',
+    gridStatusSimDesktop: 'SIMULATION · 22 kV',
+    gridStatusIslanded: 'SIM · ISLANDED',
     tabs: {
       operations: 'Operations',
       curves: '24h Curves',
@@ -304,14 +313,16 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     seasons: {
       winter: 'Winter (Oct-Mar)',
       summer: 'Summer (Apr-Sep)',
-      winterWindow: 'HC 22:00-07:00 | HP 07:00-17:00 | HPT 17:00-22:00',
-      summerWindow: 'HC 23:00-07:00 | HP 07:00-18:00 | HPT 18:00-23:00',
+      winterWindow: 'HC 22:00-07:00 | HPL 07:00-17:00 | HPT 17:00-22:00',
+      summerWindow: 'HC 23:00-07:00 | HPL 07:00-18:00 | HPT 18:00-23:00',
+      gmtNote: 'Time basis: ONEE MTG periods follow GMT and shift by +1h under GMT+1.',
     },
     exportModes: {
       zero_export: 'Zero-Export',
-      law_82_21: 'Law 82-21 (20% Cap)',
+      law_82_21: 'Law 82-21 (Daily 20% Proxy)',
       zeroExportHint: 'Strict zero injection (pGridExport = 0 kW at every step).',
-      law8221Hint: 'ANRE 04/26 surplus feed-in: 0.18 MAD (HC/HP), 0.21 MAD (HPT), 20% daily cap.',
+      law8221Hint:
+        'Illustrative single-day 20% cap proxy of statutory annual 20% ceiling. ANRE 04/26 rates (0.18 HC/HPL, 0.21 HPT MAD/kWh) are ex-tax / ex-TSS vs TTC import rates; outputs are indicative energy costs, not a reconciled ONEE invoice.',
     },
     faults: {
       title: 'Fault Injection',
@@ -324,7 +335,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       inverter_derating: 'Inverter Derating (60% AC)',
       inverter_derating_desc: 'Limits PV inverter AC output to 60% of nominal AC capacity.',
       grid_outage: 'Grid Outage (Islanding)',
-      grid_outage_desc: 'Opens CB-01 (pGrid = 0 kW). BESS carries bus; sheds load at 15% SoC floor.',
+      grid_outage_desc: 'Opens CB-01 (pGrid = 0 kW). Grid-forming BESS carries bus; sheds load at PCS limit or 15% SoC floor.',
       clearAll: 'Clear All Faults',
       activeAt: 'Active from',
       inactive: 'STANDBY',
@@ -332,16 +343,16 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     drawer: {
       title: 'Site Control & Fault Injection',
       close: 'Close',
-      siteTariffSection: 'Site & ONEE MT Tariff Configuration',
+      siteTariffSection: 'Site & ONEE MTG Tariff Configuration',
       presetLabel: 'Industrial Site Preset',
-      seasonLabel: 'ONEE MT Season',
+      seasonLabel: 'ONEE MTG Season',
       exportPolicyLabel: 'Grid Export Policy',
       customSizingTitle: 'Custom Plant Sizing',
       pvCapacityLabel: 'PV DC Capacity (kWp)',
       pvInverterLabel: 'PV AC Inverter (kW)',
       bessCapacityLabel: 'BESS Energy Capacity (kWh)',
       bessPowerLabel: 'BESS PCS Max Power (kW)',
-      subscribedPowerLabel: 'ONEE Subscribed Limit (kW)',
+      subscribedPowerLabel: 'ONEE Subscribed Limit (kW eq.)',
       resetToPreset: 'Reset to Preset Defaults',
     },
     badges: {
@@ -370,14 +381,15 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       soc: 'SoC',
       efc: 'EFC',
       oneeGrid: 'ONEE MT',
-      subscribedLimit: 'Subscribed',
+      subscribedLimit: 'Sub',
+      subscribedEqUnit: 'kW eq.',
       overshoot: 'OVERSHOOT',
       tariffRate: 'Rate',
       apparentPower: 'Apparent',
     },
     scada: {
-      diagramTitle: 'IEC 60617 Single-Line Diagram | 22 kV / 400 V AC Substation',
-      diagramSubtitle: 'Live Power Balance & Switchgear Status',
+      diagramTitle: 'Simplified Single-Line Diagram (IEC-inspired) | 22 kV / 400 V AC',
+      diagramSubtitle: 'Simulated Power Balance & Switchgear Status',
       busbarLabel: '400 V AC MAIN BUSBAR',
       oneeGridLabel: 'ONEE 22 kV MT GRID',
       transformerLabel: 'TR-01 22/0.4 kV',
@@ -388,10 +400,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       industrialLoadLabel: 'PLANT LOAD',
       balanceCheck: 'Balance Residual',
       stepCost: 'Step Energy Cost',
+      dispatchTraceLabel: 'DISPATCH TRACE',
+      balanceOk: 'Balance OK',
     },
     curves: {
-      primaryTitle: '24-Hour Power Dispatch & ONEE Tariff Profile (96 x 15 min)',
-      primarySubtitle: 'Toggle series visibility below. Dashed red line marks subscribed power threshold.',
+      primaryTitle: '24-Hour Power Dispatch & ONEE MTG Tariff Profile (96 x 15 min)',
+      primarySubtitle: 'Toggle series visibility below. Dashed red line marks active-equivalent subscribed limit.',
       secondaryTitle: 'BESS State of Charge & PV Cell Thermal Trajectory',
       secondarySubtitle: 'Operating SoC bounds [15% - 95%] with NOCT cell temperature model.',
       series: {
@@ -406,44 +420,44 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       },
       tariffBands: {
         HC: 'HC Off-Peak',
-        HP: 'HP Standard',
+        HPL: 'HPL Standard',
         HPT: 'HPT Peak',
       },
       faultMarker: 'Fault',
     },
     comparison: {
-      title: '3-Scenario Real Physics Comparison & ROI Ledger',
+      title: '3-Scenario Real Physics Comparison & Indicative Cost Ledger',
       subtitle: 'All three scenarios execute the exact 96-step physics engine under current site, season, export mode, and active faults.',
       outageBanner:
-        'Grid outage active: daily cost figures are not directly comparable at equal reliability due to unserved plant load.',
+        'Grid outage active: daily cost figures are not directly comparable at equal reliability due to unserved plant load (PV Only trips offline via anti-islanding without grid-forming BESS).',
       metricColumn: 'Engineering & Economic Metric',
       gridOnly: 'Grid Only (Baseline)',
       pvOnly: 'PV Only (No BESS)',
       atlasEms: 'AtlasEMS',
       deltaVsGrid: 'Delta vs Grid',
-      chartTitle: 'Daily Energy Cost Breakdown by ONEE Tariff Period (MAD TTC)',
-      chartSubtitle: 'Import energy cost across HC, HP, HPT and Law 82-21 surplus export credit.',
+      chartTitle: 'Indicative Daily Energy Cost Breakdown by ONEE MTG Period (MAD)',
+      chartSubtitle: 'Import energy cost across HC, HPL, HPT (TTC) and optional Law 82-21 surplus export credit (ex-tax / ex-TSS).',
       rows: {
-        dailyEnergyCost: 'Raw Daily Energy Bill (MAD TTC)',
+        dailyEnergyCost: 'Indicative Daily Energy Cost (MAD)',
         finalSoc: 'End-of-Day BESS SoC (%)',
         storedEnergyValuation: 'Stored Energy Delta Valuation at HC (MAD)',
-        socAdjustedCost: 'SoC-Adjusted Net Daily Cost (MAD TTC)',
+        socAdjustedCost: 'SoC-Adjusted Indicative Cost (HC ref.)',
         unservedEnergy: 'Unserved Energy / Load Shed (kWh)',
         peakGridImport: 'Peak 15-min Grid Import (kW)',
-        monthlyOvershootPenalty: 'Triggered Monthly Overshoot Penalty (MAD/month)',
+        monthlyOvershootPenalty: 'Hypothetical Monthly RDPS Exposure (MAD/mo)',
         selfConsumption: 'PV Self-Consumption Rate (%)',
-        autoproduction: 'Site Autoproduction / Self-Sufficiency (%)',
+        autoproduction: 'Load Self-Sufficiency (%)',
         curtailedEnergy: 'Curtailed Solar Energy (kWh)',
         bessEfc: 'BESS Equivalent Full Cycles (EFC)',
         co2Avoided: 'Grid CO2 Emissions Avoided (kg)',
       },
       overshootFootnote:
-        'Note: Triggered Monthly Overshoot Penalty is displayed separately and is NEVER added to the 24-hour Daily Energy Bill. Formula: ((Peak_kW - Subscribed_kW) / 0.90) * (494.09 / 12) * 1.5 MAD TTC/month.',
+        'Note: Hypothetical Monthly RDPS Exposure is reported separately and is NEVER added to daily energy cost. Assumes this day peak becomes the billing month maximum and excludes fixed monthly subscription fees. Formula: ((Peak_kW - Sub_kW) / 0.90) * (512.62 / 12) * 1.5 MAD TTC/mo.',
       socValuationFootnote:
-        'Note: Stored Energy Delta Valuation = ((Final_SoC - Initial_SoC) / 100) * Capacity_kWh * 0.7131 MAD/kWh. SoC-Adjusted Net Daily Cost = Raw Daily Bill - Stored Energy Delta Valuation.',
+        'Note: Stored Energy Delta Valuation = ((Final_SoC - Initial_SoC) / 100) * Capacity_kWh * 0.7398 MAD TTC/kWh (HC ref.). Law 82-21 daily 20% cap is an illustrative single-day proxy of the statutory annual 20% ceiling; ANRE 04/26 export rates (0.18 / 0.21 MAD/kWh) are ex-tax / ex-TSS while import rates are TTC (indicative energy costs, not a reconciled ONEE invoice).',
       chartSeries: {
         hcCost: 'HC Import Cost',
-        hpCost: 'HP Import Cost',
+        hplCost: 'HPL Import Cost',
         hptCost: 'HPT Import Cost',
         exportCredit: 'Export Credit',
       },
@@ -472,8 +486,9 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     },
     specs: {
       title: 'Engineering Model, Tariffs & Assumptions',
-      subtitle: 'Deterministic 96-step (15-min) industrial microgrid physics & Moroccan ONEE MT framework',
+      subtitle: 'Deterministic 96-step (15-min) industrial microgrid physics & Moroccan ONEE MTG framework',
       close: 'Close',
+      tariffMetaTitle: 'Regulatory & Tariff Metadata',
       sections: {
         pvTitle: '1. PV Thermal & Inverter Model',
         pvBody: [
@@ -481,34 +496,42 @@ export const TRANSLATIONS: Record<Language, Translations> = {
           'Temperature coefficient: tempCoeff = -0.0035 / °C relative to T_ref = 25 °C; systemDerate = 0.86 (cabling, mismatch, soiling, inverter efficiency), yielding 78% - 83% clear-sky daily PR.',
           'Available AC power: P_pv_avail(t) = min(max(0, P_dc_nom * (G(t)/1000) * (1 - 0.0035*(T_cell - 25)) * 0.86 * stringMult), P_inv_nom * invDerateMult).',
         ],
-        bessTitle: '2. BESS State of Charge & Aging Model',
+        bessTitle: '2. BESS State of Charge & Throughput Model',
         bessBody: [
-          'Round-trip efficiency = 90% (eta_c = eta_d = sqrt(0.90) = 0.9487).',
+          'Constant round-trip efficiency = 90% (eta_c = eta_d = sqrt(0.90) = 0.9487), without auxiliary/standby consumption or calendar/cycle degradation modeling.',
           'Charging (AC bus): deltaSoC = +(P_chg * eta * dt / C) * 100. Discharging: deltaSoC = -(P_dis * dt / (eta * C)) * 100, with dt = 0.25 h.',
           'Hard SoC envelope [15%, 95%] enforced before energy dispatch so charge and discharge are mutually exclusive (P_chg * P_dis = 0).',
-          'Equivalent Full Cycles: EFC += (P_chg * eta * dt + P_dis * dt / eta) / (2 * C).',
+          'Equivalent Full Cycles (throughput definition): EFC = sum(|E_dc|) / (2 * C) = sum(P_chg * eta * dt + P_dis * dt / eta) / (2 * C).',
         ],
-        balanceTitle: '3. Strict Power Balance Conservation',
+        balanceTitle: '3. Strict Power Balance & Anti-Islanding Physics',
         balanceBody: [
           'Sign convention: pBessNet > 0 = DISCHARGE, pBessNet < 0 = CHARGE; pGridNet > 0 = IMPORT, pGridNet < 0 = EXPORT.',
           'At every 15-min step: residual = P_load_served - (P_pv_used + P_bess_dis - P_bess_chg + P_grid_imp - P_grid_exp), asserted |residual| < 1e-6 kW.',
+          'Islanding protection: AtlasEMS islanded operation assumes a grid-forming BESS PCS and models quasi-static 15-minute energy balance (not sub-second voltage/frequency transient stability). In PV Only (no grid-forming BESS), anti-islanding trips PV to 0 kW and sheds 100% of load.',
         ],
-        tariffTitle: '4. Moroccan ONEE Medium Voltage (MT) Tariff (2026 TTC, VAT 20%)',
+        tariffTitle: '4. Moroccan ONEE Tarif General Moyenne Tension (MTG / 22 kV, TTC)',
         tariffBody: [
-          'Active Energy: HC (Off-Peak) = 0.7131 MAD/kWh | HP (Standard) = 0.9736 MAD/kWh | HPT (Peak) = 1.3645 MAD/kWh.',
-          'Winter (Oct-Mar): HC 22:00-07:00, HP 07:00-17:00, HPT 17:00-22:00. Summer (Apr-Sep): HC 23:00-07:00, HP 07:00-18:00, HPT 18:00-23:00.',
-          'Subscribed Power Overshoot Penalty: annual fixed charge 494.09 MAD TTC/kVA/yr (41.1742 MAD/kVA/mo). Exceeding subscribed kW triggers monthly penalty = ((Peak_kW - Sub_kW) / 0.90) * 41.1742 * 1.5 MAD TTC/month (reported separately from daily energy cost).',
+          'Official ONEE MTG TTC rates (BO n° 6288, VAT 20%): HC (Off-Peak) = 0.7398 MAD/kWh | HPL (Standard) = 1.0101 MAD/kWh | HPT (Peak) = 1.4157 MAD/kWh.',
+          'Winter (Oct-Mar, GMT): HC 22:00-07:00, HPL 07:00-17:00, HPT 17:00-22:00. Summer (Apr-Sep, GMT): HC 23:00-07:00, HPL 07:00-18:00, HPT 18:00-23:00. Time basis: tariff windows follow GMT and shift by +1h under GMT+1.',
+          'Subscribed limit active-equivalent: 350 kW eq. (389 kVA @ PF 0.90). Annual fixed demand charge: 512.62 MAD TTC/kVA/yr (42.7183 MAD TTC/kVA/mo).',
+          'Hypothetical Monthly RDPS Overshoot Exposure: ((Peak_kW - Sub_kW) / 0.90) * 42.7183 * 1.5 MAD TTC/mo (reported separately; assumes the simulated day peak becomes the billing month maximum and excludes fixed monthly subscription fees).',
         ],
-        law8221Title: '5. Law 82-21 & ANRE Decision 04/26 Export Policy',
+        law8221Title: '5. Law 82-21 Proxy & ANRE Decision 04/26 Tax Boundary',
         law8221Body: [
           'Zero-Export mode: pGridExport = 0 kW strictly at all 96 intervals.',
-          'Law 82-21 mode: No artificial instantaneous 20% inverter power cap. Enforces a 20% cumulative daily energy export cap (sum(E_export) <= 0.20 * sum(E_pv_available)) as a 24-hour operational simplification of Morocco Law 82-21 statutory 20% annual production cap.',
-          'ANRE Decision 04/26 (2026-2027) surplus feed-in tariffs: 0.21 MAD/kWh during HPT and 0.18 MAD/kWh during HC/HP.',
+          'Law 82-21 (Daily 20% Proxy): Enforces cumulative daily export <= 20% of available PV energy as an illustrative single-day proxy of Morocco Law 82-21 statutory annual 20% ceiling (monthly settlement / year-end reconciliation).',
+          'Tax boundary: ANRE Decision 04/26 (2026-2027) surplus rates (0.21 MAD/kWh HPT, 0.18 MAD/kWh HC/HPL) are ex-tax / ex-TSS while ONEE import rates are TTC. All financial outputs represent indicative energy costs, not a reconciled ONEE utility invoice.',
         ],
         valuationTitle: '6. Stored Energy Delta Valuation & CO2 Factor',
         valuationBody: [
-          'To avoid counting initial 50% SoC discharge as free savings, net stored energy change deltaE = ((finalSoC - initialSoC)/100) * C is valued at HC tariff (0.7131 MAD/kWh) to compute SoC-Adjusted Net Daily Cost.',
+          'To avoid counting initial 50% SoC discharge as free savings, net stored energy change deltaE = ((finalSoC - initialSoC)/100) * C is valued at HC TTC tariff (0.7398 MAD/kWh) to compute SoC-Adjusted Indicative Cost.',
           'Moroccan grid carbon intensity factor: 0.65 kg CO2 / kWh.',
+        ],
+        assumptionsTitle: '7. Modeling Boundaries & Disclosures',
+        assumptionsBody: [
+          'Quasi-static 15-minute active-power dispatch model with constant power factor (PF = 0.90); no dynamic reactive power Q, voltage drop, harmonic, or capacitor-bank modeling.',
+          'Deterministic rule-based EMS controller using a fault-blind baseline day-ahead lookahead (maintains strict causality when live faults are injected).',
+          'Synthetic 15-minute industrial load, irradiance, and ambient temperature profiles built for engineering demonstration.',
         ],
       },
       footerCredit: 'Engineered by Abdallah Moumni',
@@ -519,26 +542,27 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     welcome: {
       eyebrow: 'SCADA & EMS SIMULATOR',
       headline: 'Simulate 22 kV solar & battery dispatch.',
-      tagline: 'Interactive 24h industrial grid simulator with ONEE MT tariffs.',
+      tagline: 'Interactive 24h industrial grid simulator with ONEE MTG tariffs.',
       pills: ['500 kWp PV', '400 kWh BESS', '22 kV MT'],
       launchCta: 'Launch Simulator',
       returnCta: 'Return to Simulator',
       quickTour: 'Quick tour (15s)',
       back: 'Back',
-      tourTitle: 'ONEE MT 24h Tariff & Controls',
-      tourTariffLabel: 'Winter 2026 TTC | Law 82-21 optional',
+      tourTitle: 'ONEE MTG 24h Tariff & Controls',
+      tourTariffLabel: 'ONEE MTG 22 kV (Winter GMT, TTC) | Law 82-21 daily proxy optional',
       tourBullets: [
-        'Compare Self-Consumption, Peak Shaving (≤ 350 kW), and TOU Arbitrage.',
+        'Compare Self-Consumption, Peak Shaving (≤ 350 kW eq.), and TOU Arbitrage.',
         'Inject Grid Outage or PV faults to test CB-01 islanding and causal alarms.',
-        'Audit 3-scenario SoC-adjusted ROI and export 96-step Excel CSV.',
+        'Audit 3-scenario SoC-adjusted indicative costs and export 96-step Excel CSV.',
       ],
     },
   },
   fr: {
     appName: 'AtlasEMS',
     appSubtitle: 'Simulateur SCADA & EMS Industriel',
-    gridStatusOnline: 'EN LIGNE 22 kV',
-    gridStatusIslanded: 'ILOTE',
+    gridStatusSimMobile: 'SIM · 22 kV',
+    gridStatusSimDesktop: 'SIMULATION · 22 kV',
+    gridStatusIslanded: 'SIM · ÎLOTAGE',
     tabs: {
       operations: 'Exploitation',
       curves: 'Courbes 24h',
@@ -554,15 +578,15 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     header: {
       guide: 'Guide',
       specs: 'Specs',
-      controls: 'Controles / Defauts',
-      activeFaults: 'Defauts actifs',
+      controls: 'Contrôles / Défauts',
+      activeFaults: 'Défauts actifs',
     },
     playback: {
       play: 'Lecture',
       pause: 'Pause',
-      reset: 'Reinit.',
+      reset: 'Réinit.',
       speed: 'Vitesse',
-      strategy: 'Strategie EMS',
+      strategy: 'Stratégie EMS',
       exportCsv: 'Exporter CSV',
       step: 'Pas',
       tariffPeriod: 'Tarif',
@@ -573,77 +597,79 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       tariff_arbitrage: 'Arbitrage tarifaire',
     },
     strategiesDesc: {
-      self_consumption: 'PV vers charge en priorite, stockage surplus BESS, decharge en deficit.',
-      peak_shaving: 'Plafonne le soutirage ONEE a la puissance souscrite via la reserve BESS.',
-      tariff_arbitrage: 'Precharge HC avec anticipation du surplus solaire, decharge prioritaire HPT.',
+      self_consumption: 'PV vers charge en priorité, stockage du surplus BESS, décharge en déficit.',
+      peak_shaving: 'Plafonne le soutirage réseau ONEE à la puissance souscrite via la réserve BESS.',
+      tariff_arbitrage: 'Précharge HC avec anticipation du surplus solaire, décharge prioritaire HPT.',
     },
     presets: {
-      agadir_agro: 'Usine Agroalimentaire Agadir',
-      cold_storage: 'Entrepot Frigorifique',
-      cloudy_day: 'Journee Nuageuse',
+      agadir_agro: 'Usine agroalimentaire Agadir',
+      cold_storage: 'Entrepôt frigorifique',
+      cloudy_day: 'Journée nuageuse',
     },
     seasons: {
       winter: 'Hiver (Oct-Mar)',
       summer: 'Été (Avr-Sep)',
-      winterWindow: 'HC 22h-07h | HP 07h-17h | HPT 17h-22h',
-      summerWindow: 'HC 23h-07h | HP 07h-18h | HPT 18h-23h',
+      winterWindow: 'HC 22h-07h | HPL 07h-17h | HPT 17h-22h',
+      summerWindow: 'HC 23h-07h | HPL 07h-18h | HPT 18h-23h',
+      gmtNote: 'Base horaire : les tranches ONEE MTG suivent GMT et se décalent de +1h en GMT+1.',
     },
     exportModes: {
       zero_export: 'Zéro injection',
-      law_82_21: 'Loi 82-21 (Plafond 20%)',
-      zeroExportHint: 'Injection strictement nulle (pGridExport = 0 kW a chaque pas).',
-      law8221Hint: 'Rachat excedent ANRE 04/26 : 0.18 MAD (HC/HP), 0.21 MAD (HPT), plafond 20% jour.',
+      law_82_21: 'Loi 82-21 (Proxy 20%/j)',
+      zeroExportHint: 'Injection strictement nulle (pGridExport = 0 kW à chaque pas).',
+      law8221Hint:
+        'Proxy journalier illustratif du plafond annuel légal de 20%. Les tarifs ANRE 04/26 (0.18 HC/HPL, 0.21 HPT MAD/kWh) sont HT / hors TSS face aux tarifs TTC ; résultats indicatifs, non contractuels.',
     },
     faults: {
-      title: 'Injection de Defauts',
+      title: 'Injection de défauts',
       subtitle: 'Injection causale stricte au pas horaire courant',
-      causalityNote: 'Les pas 0..t-1 restent strictement identiques. Recalcul a partir du pas t.',
-      cloud_transient: 'Passage Nuageux (-70% G, 1h)',
-      cloud_transient_desc: 'Reduit irradiance de 70% pendant 4 pas (1 heure) puis retablissement.',
-      pv_string_fault: 'Defaut String PV (-25% DC)',
-      pv_string_fault_desc: 'Perte persistante de 25% du champ DC a partir de t jusqua levee.',
-      inverter_derating: 'Derating Onduleur (60% AC)',
-      inverter_derating_desc: 'Bride la sortie AC onduleur a 60% de sa puissance nominale.',
-      grid_outage: 'Coupure Reseau (Ilotage)',
-      grid_outage_desc: 'Ouvre CB-01 (pGrid = 0 kW). La BESS reprend le jeu de barres ; delestage a 15% SoC.',
-      clearAll: 'Lever tous les defauts',
+      causalityNote: 'Les pas 0..t-1 restent strictement identiques. Recalcul à partir du pas t.',
+      cloud_transient: 'Passage nuageux (-70% G, 1h)',
+      cloud_transient_desc: 'Réduit l\'irradiance de 70% pendant 4 pas (1 heure) puis rétablissement.',
+      pv_string_fault: 'Défaut string PV (-25% DC)',
+      pv_string_fault_desc: 'Perte persistante de 25% du champ DC à partir de t jusqu\'à levée.',
+      inverter_derating: 'Déclassement onduleur (60% AC)',
+      inverter_derating_desc: 'Bride la sortie AC onduleur à 60% de sa puissance nominale.',
+      grid_outage: 'Coupure réseau (Îlotage)',
+      grid_outage_desc: 'Ouvre CB-01 (pGrid = 0 kW). La BESS formatrice de réseau reprend le jeu de barres ; délestage à limite PCS ou 15% SoC.',
+      clearAll: 'Lever tous les défauts',
       activeAt: 'Actif depuis',
       inactive: 'VEILLE',
     },
     drawer: {
-      title: 'Pilotage Site & Injection Defauts',
+      title: 'Pilotage site & injection défauts',
       close: 'Fermer',
-      siteTariffSection: 'Configuration Site & Tarif ONEE MT',
-      presetLabel: 'Profil Industriel',
-      seasonLabel: 'Saison ONEE MT',
-      exportPolicyLabel: 'Regime Injection Reseau',
-      customSizingTitle: 'Dimensionnement Personnalise',
+      siteTariffSection: 'Configuration site & tarif ONEE MTG',
+      presetLabel: 'Profil industriel',
+      seasonLabel: 'Saison ONEE MTG',
+      exportPolicyLabel: 'Régime d\'injection réseau',
+      customSizingTitle: 'Dimensionnement personnalisé',
       pvCapacityLabel: 'Puissance PV DC (kWc)',
       pvInverterLabel: 'Onduleur PV AC (kW)',
-      bessCapacityLabel: 'Capacite BESS (kWh)',
+      bessCapacityLabel: 'Capacité BESS (kWh)',
       bessPowerLabel: 'Puissance PCS BESS (kW)',
-      subscribedPowerLabel: 'Puissance Souscrite ONEE (kW)',
-      resetToPreset: 'Reinitialiser par defaut',
+      subscribedPowerLabel: 'Puissance souscrite ONEE (kW éq.)',
+      resetToPreset: 'Réinitialiser par défaut',
     },
     badges: {
       charge: 'CHARGE',
-      discharge: 'DECHARGE',
+      discharge: 'DÉCHARGE',
       idle: 'VEILLE',
       import: 'SOUTIRAGE',
       export: 'INJECTION',
-      islanded: 'ILOTE',
-      curtailed: 'ECRETE',
-      shedding: 'DELESTAGE',
+      islanded: 'ÎLOTÉ',
+      curtailed: 'ÉCRÊTÉ',
+      shedding: 'DÉLESTAGE',
       normal: 'NORMAL',
       open: 'OUVERT',
-      closed: 'FERME',
+      closed: 'FERMÉ',
     },
     kpi: {
-      factoryLoad: 'Charge Usine',
+      factoryLoad: 'Charge usine',
       loadServed: 'Desservie',
-      loadShed: 'Delest.',
-      solarPv: 'PV Solaire',
-      pvCurtailed: 'Ecrete',
+      loadShed: 'Délest.',
+      solarPv: 'PV solaire',
+      pvCurtailed: 'Écrêté',
       perfRatio: 'PR',
       cellTemp: 'Tcell',
       irradiance: 'Irradiance',
@@ -651,87 +677,90 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       soc: 'SoC',
       efc: 'EFC',
       oneeGrid: 'ONEE MT',
-      subscribedLimit: 'Souscrite',
-      overshoot: 'DEPASSEMENT',
+      subscribedLimit: 'Souscr.',
+      subscribedEqUnit: 'kW éq.',
+      overshoot: 'DÉPASSEMENT',
       tariffRate: 'Tarif',
       apparentPower: 'Apparente',
     },
     scada: {
-      diagramTitle: 'Schema Unifilaire IEC 60617 | Poste 22 kV / 400 V AC',
-      diagramSubtitle: 'Bilan de Puissance Temps Reel & Etat Appareillage',
+      diagramTitle: 'Schéma unifilaire simplifié (inspiration IEC) | 22 kV / 400 V AC',
+      diagramSubtitle: 'Bilan de puissance simulé & appareillage',
       busbarLabel: 'JEU DE BARRES 400 V AC',
-      oneeGridLabel: 'RESEAU ONEE 22 kV MT',
+      oneeGridLabel: 'RÉSEAU ONEE 22 kV MT',
       transformerLabel: 'TR-01 22/0.4 kV',
       pvArrayLabel: 'CHAMP PV',
       pvInverterLabel: 'INV-01 DC/AC',
       bessUnitLabel: 'BAIE BESS',
       pcsLabel: 'PCS-01 BI-DIR',
       industrialLoadLabel: 'CHARGE USINE',
-      balanceCheck: 'Residu Bilan',
-      stepCost: 'Cout Pas 15m',
+      balanceCheck: 'Résidu bilan',
+      stepCost: 'Coût pas 15m',
+      dispatchTraceLabel: 'TRACE DISPATCH',
+      balanceOk: 'Bilan OK',
     },
     curves: {
-      primaryTitle: 'Dispatch de Puissance 24h & Tarification ONEE (96 x 15 min)',
-      primarySubtitle: 'Activez ou masquez les courbes ci-dessous. Ligne rouge : puissance souscrite.',
-      secondaryTitle: 'Etat de Charge BESS & Thermique Cellule PV',
-      secondarySubtitle: 'Plage SoC [15% - 95%] et modele thermique NOCT.',
+      primaryTitle: 'Dispatch de puissance 24h & tarification ONEE MTG (96 x 15 min)',
+      primarySubtitle: 'Activez ou masquez les courbes ci-dessous. Ligne rouge : puissance souscrite équivalente.',
+      secondaryTitle: 'État de charge BESS & thermique cellule PV',
+      secondarySubtitle: 'Plage SoC [15% - 95%] et modèle thermique NOCT.',
       series: {
-        load: 'Charge Usine (kW)',
-        pvUsed: 'PV Utilise (kW)',
-        pvCurtailed: 'PV Ecrete (kW)',
-        bessNet: 'BESS Net (+Dech/-Chg)',
-        gridNet: 'Reseau Net (+Sout/-Inj)',
-        subscribedLimit: 'Puissance Souscrite',
+        load: 'Charge usine (kW)',
+        pvUsed: 'PV utilisé (kW)',
+        pvCurtailed: 'PV écrêté (kW)',
+        bessNet: 'BESS net (+Déch/-Chg)',
+        gridNet: 'Réseau net (+Sout/-Inj)',
+        subscribedLimit: 'Puissance souscrite',
         soc: 'SoC BESS (%)',
-        cellTemp: 'Temp Cellule PV (°C)',
+        cellTemp: 'Temp. cellule PV (°C)',
       },
       tariffBands: {
-        HC: 'HC Heures Creuses',
-        HP: 'HP Heures Pleines',
-        HPT: 'HPT Heures Pointe',
+        HC: 'HC Heures creuses',
+        HPL: 'HPL Heures pleines',
+        HPT: 'HPT Heures de pointe',
       },
-      faultMarker: 'Defaut',
+      faultMarker: 'Défaut',
     },
     comparison: {
-      title: 'Comparaison Physique 3 Scenarios & Bilan Economique',
-      subtitle: 'Les trois scenarios executent le solveur physique complet sur 96 pas avec les memes parametres, saison, injection et defauts.',
+      title: 'Comparaison physique 3 scénarios & bilan indicatif',
+      subtitle: 'Les trois scénarios exécutent le solveur physique complet sur 96 pas avec les mêmes paramètres, saison, injection et défauts.',
       outageBanner:
-        'Coupure réseau active : les coûts journaliers ne sont pas directement comparables à fiabilité égale en raison de la charge usine délestée.',
-      metricColumn: 'Indicateur Technique & Economique',
-      gridOnly: 'Reseau Seul (Reference)',
-      pvOnly: 'PV Seul (Sans BESS)',
+        'Coupure réseau active : les coûts journaliers ne sont pas directement comparables à fiabilité égale en raison de la charge usine délestée (le scénario PV seul déclenche en anti-îlotage sans BESS formateur de réseau).',
+      metricColumn: 'Indicateur technique & économique',
+      gridOnly: 'Réseau seul (Référence)',
+      pvOnly: 'PV seul (Sans BESS)',
       atlasEms: 'AtlasEMS',
-      deltaVsGrid: 'Ecart vs Reseau',
-      chartTitle: 'Decomposition du Cout Journalier par Poste ONEE (MAD TTC)',
-      chartSubtitle: 'Cout soutirage HC, HP, HPT et credit injection excedent Loi 82-21.',
+      deltaVsGrid: 'Écart vs Réseau',
+      chartTitle: 'Décomposition indicative du coût journalier par poste ONEE MTG (MAD)',
+      chartSubtitle: 'Coût de soutirage HC, HPL, HPT (TTC) et crédit excédent Loi 82-21 optionnel (HT / hors TSS).',
       rows: {
-        dailyEnergyCost: 'Facture Energie Brute Jour (MAD TTC)',
-        finalSoc: 'SoC BESS Fin de Journee (%)',
-        storedEnergyValuation: 'Valorisation Delta Energie Stockee au tarif HC (MAD)',
-        socAdjustedCost: 'Cout Net Journalier Ajuste SoC (MAD TTC)',
+        dailyEnergyCost: 'Coût énergie journalier indicatif (MAD)',
+        finalSoc: 'SoC BESS fin de journée (%)',
+        storedEnergyValuation: 'Valorisation delta énergie stockée au tarif HC (MAD)',
+        socAdjustedCost: 'Coût indicatif ajusté SoC (réf. HC)',
         unservedEnergy: 'Énergie non desservie / Délestage (kWh)',
-        peakGridImport: 'Pointe Soutirage Reseau 15 min (kW)',
-        monthlyOvershootPenalty: 'Penalite Mensuelle Depassement Declenchee (MAD/mois)',
-        selfConsumption: 'Taux Autoconsommation PV (%)',
-        autoproduction: 'Taux Autoproduction / Couverture Site (%)',
-        curtailedEnergy: 'Energie Solaire Ecretee (kWh)',
-        bessEfc: 'Cycles Complets Equivalents BESS (EFC)',
-        co2Avoided: 'Emissions CO2 Reseau Evitees (kg)',
+        peakGridImport: 'Pointe soutirage réseau 15 min (kW)',
+        monthlyOvershootPenalty: 'Exposition RDPS mensuelle hypothétique (MAD/mois)',
+        selfConsumption: 'Taux d\'autoconsommation PV (%)',
+        autoproduction: 'Autonomie énergétique (%)',
+        curtailedEnergy: 'Énergie solaire écrêtée (kWh)',
+        bessEfc: 'Cycles complets équivalents BESS (EFC)',
+        co2Avoided: 'Émissions CO2 réseau évitées (kg)',
       },
       overshootFootnote:
-        'Note : La penalite mensuelle de depassement est affichee separement et nest JAMAIS additionnee au cout energie 24h. Formule : ((Pic_kW - Souscrite_kW) / 0.90) * (494.09 / 12) * 1.5 MAD TTC/mois.',
+        'Note : l\'exposition RDPS mensuelle hypothétique est affichée séparément et n\'est JAMAIS additionnée au coût énergie journalier. Suppose que le pic du jour devient le maximum du mois de facturation et exclut la prime fixe mensuelle. Formule : ((Pic_kW - Souscr_kW) / 0.90) * (512.62 / 12) * 1.5 MAD TTC/mois.',
       socValuationFootnote:
-        'Note : Valorisation Delta Stockage = ((SoC_final - SoC_init) / 100) * Capacite_kWh * 0.7131 MAD/kWh. Cout Net Ajuste SoC = Facture Brute - Valorisation Delta Stockage.',
+        'Note : valorisation delta stockage = ((SoC_final - SoC_init) / 100) * Capacité_kWh * 0.7398 MAD TTC/kWh (réf. HC). Le plafond journalier 20% Loi 82-21 est un proxy illustratif du plafond annuel légal de 20% ; les tarifs ANRE 04/26 (0.18 / 0.21 MAD/kWh) sont HT / hors TSS face aux tarifs TTC (coûts indicatifs, non une facture ONEE contractuelle).',
       chartSeries: {
-        hcCost: 'Cout HC',
-        hpCost: 'Cout HP',
-        hptCost: 'Cout HPT',
-        exportCredit: 'Credit Injection',
+        hcCost: 'Coût HC',
+        hplCost: 'Coût HPL',
+        hptCost: 'Coût HPT',
+        exportCredit: 'Crédit injection',
       },
     },
     alarms: {
-      title: 'Journal des Alarmes & Evenements SCADA',
-      subtitle: 'Evenements horodates, injections de defauts et actions de protection.',
+      title: 'Journal des alarmes & événements SCADA',
+      subtitle: 'Événements horodatés, injections de défauts et actions de protection.',
       filterAll: 'Toutes',
       filterCritical: 'CRITIQUE',
       filterWarning: 'ALERTE',
@@ -739,60 +768,69 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       showProjected: 'Afficher prévus',
       projectedBadge: 'PRÉVU',
       ack: 'ACQ',
-      acked: 'ACQUITTE',
-      ackAll: 'Tout Acquitter',
-      empty: 'Aucune alarme ne correspond au filtre selectionne.',
-      unacknowledgedCount: 'Non acquittees',
+      acked: 'ACQUITTÉ',
+      ackAll: 'Tout acquitter',
+      empty: 'Aucune alarme ne correspond au filtre sélectionné.',
+      unacknowledgedCount: 'Non acquittées',
       columns: {
         time: 'Horodatage',
-        severity: 'Severite',
+        severity: 'Sévérité',
         source: 'Source',
-        message: 'Description Evenement',
-        status: 'Etat',
+        message: 'Description événement',
+        status: 'État',
       },
     },
     specs: {
-      title: 'Modele Physique, Tarifs ONEE & Hypotheses',
-      subtitle: 'Micro-reseau industriel deterministe 96 pas (15 min) et cadre reglementaire marocain ONEE MT',
+      title: 'Modèle physique, tarifs ONEE MTG & hypothèses',
+      subtitle: 'Micro-réseau industriel déterministe 96 pas (15 min) et cadre réglementaire marocain ONEE MTG',
       close: 'Fermer',
+      tariffMetaTitle: 'Références tarifaires & réglementaires',
       sections: {
-        pvTitle: '1. Modele Thermique PV & Onduleur',
+        pvTitle: '1. Modèle thermique PV & onduleur',
         pvBody: [
-          'Temperature cellule (NOCT = 45 °C) : T_cell(t) = T_amb(t) + ((45 - 20) / 800) * G(t).',
-          'Coefficient thermique : -0.0035 / °C (ref 25 °C) ; systemDerate = 0.86 (cablage, mismatch, encrassement, rendement onduleur), donnant un PR ciel clair de 78% - 83%.',
+          'Température cellule (NOCT = 45 °C) : T_cell(t) = T_amb(t) + ((45 - 20) / 800) * G(t).',
+          'Coefficient thermique : -0.0035 / °C (réf. 25 °C) ; systemDerate = 0.86 (câblage, mismatch, encrassement, rendement onduleur), donnant un PR ciel clair de 78% - 83%.',
           'Puissance AC disponible : P_pv_avail(t) = min(max(0, P_dc_nom * (G(t)/1000) * (1 - 0.0035*(T_cell - 25)) * 0.86 * stringMult), P_inv_nom * invDerateMult).',
         ],
-        bessTitle: '2. Modele Etat de Charge BESS & Cyclage',
+        bessTitle: '2. Modèle état de charge BESS & cyclage',
         bessBody: [
-          'Rendement aller-retour = 90% (eta_c = eta_d = sqrt(0.90) = 0.9487).',
-          'Charge (cote AC) : deltaSoC = +(P_chg * eta * dt / C) * 100. Decharge : deltaSoC = -(P_dis * dt / (eta * C)) * 100, avec dt = 0.25 h.',
-          'Bornes strictes SoC [15%, 95%] appliquees avant le dispatch afin que charge et decharge soient mutuellement exclusives (P_chg * P_dis = 0).',
-          'Cycles Complets Equivalents : EFC += (P_chg * eta * dt + P_dis * dt / eta) / (2 * C).',
+          'Rendement aller-retour constant = 90% (eta_c = eta_d = sqrt(0.90) = 0.9487), sans pertes auxiliaires / veille ni dégradation calendaire ou cyclique.',
+          'Charge (côté AC) : deltaSoC = +(P_chg * eta * dt / C) * 100. Décharge : deltaSoC = -(P_dis * dt / (eta * C)) * 100, avec dt = 0.25 h.',
+          'Bornes strictes SoC [15%, 95%] appliquées avant le dispatch afin que charge et décharge soient mutuellement exclusives (P_chg * P_dis = 0).',
+          'Cycles complets équivalents (définition flux DC) : EFC = sum(|E_dc|) / (2 * C) = sum(P_chg * eta * dt + P_dis * dt / eta) / (2 * C).',
         ],
-        balanceTitle: '3. Conservation Stricte du Bilan de Puissance',
+        balanceTitle: '3. Conservation stricte du bilan & anti-îlotage',
         balanceBody: [
-          'Convention de signe : pBessNet > 0 = DECHARGE, pBessNet < 0 = CHARGE ; pGridNet > 0 = SOUTIRAGE, pGridNet < 0 = INJECTION.',
-          'A chaque pas de 15 min : residu = P_load_served - (P_pv_used + P_bess_dis - P_bess_chg + P_grid_imp - P_grid_exp), verifie |residu| < 1e-6 kW.',
+          'Convention de signe : pBessNet > 0 = DÉCHARGE, pBessNet < 0 = CHARGE ; pGridNet > 0 = SOUTIRAGE, pGridNet < 0 = INJECTION.',
+          'À chaque pas de 15 min : résidu = P_load_served - (P_pv_used + P_bess_dis - P_bess_chg + P_grid_imp - P_grid_exp), vérifié |résidu| < 1e-6 kW.',
+          'Protection anti-îlotage : le mode îloté d\'AtlasEMS suppose un PCS BESS formateur de réseau et modélise un bilan quasi-statique 15 min (sans transitoires tension/fréquence). En PV seul (sans BESS), l\'anti-îlotage coupe le PV à 0 kW et déleste 100% de la charge.',
         ],
-        tariffTitle: '4. Tarif ONEE Moyenne Tension (MT) General (2026 TTC, TVA 20%)',
+        tariffTitle: '4. Tarif ONEE Général Moyenne Tension (MTG / 22 kV, TTC)',
         tariffBody: [
-          'Energie Active : HC = 0.7131 MAD/kWh | HP = 0.9736 MAD/kWh | HPT = 1.3645 MAD/kWh.',
-          'Hiver (Oct-Mar) : HC 22h-07h, HP 07h-17h, HPT 17h-22h. Ete (Avr-Sep) : HC 23h-07h, HP 07h-18h, HPT 18h-23h.',
-          'Depassement de Puissance Souscrite : prime fixe annuelle 494.09 MAD TTC/kVA/an (41.1742 MAD/kVA/mois). Tout depassement declenche une penalite mensuelle = ((Pic_kW - Souscrite_kW) / 0.90) * 41.1742 * 1.5 MAD TTC/mois (affiche separement du cout journalier).',
+          'Tarifs officiels ONEE MTG TTC (BO n° 6288, TVA 20%) : HC = 0.7398 MAD/kWh | HPL (Heures pleines) = 1.0101 MAD/kWh | HPT (Heures de pointe) = 1.4157 MAD/kWh.',
+          'Hiver (Oct-Mar, GMT) : HC 22h-07h, HPL 07h-17h, HPT 17h-22h. Été (Avr-Sep, GMT) : HC 23h-07h, HPL 07h-18h, HPT 18h-23h. Base horaire : tranches en GMT, décalées de +1h en GMT+1.',
+          'Puissance souscrite équivalente active : 350 kW éq. (389 kVA @ PF 0.90). Prime fixe annuelle : 512.62 MAD TTC/kVA/an (42.7183 MAD TTC/kVA/mois).',
+          'Exposition RDPS mensuelle hypothétique : ((Pic_kW - Souscr_kW) / 0.90) * 42.7183 * 1.5 MAD TTC/mois (affichée séparément ; suppose que le pic simulé est le maximum mensuel et exclut la prime fixe mensuelle).',
         ],
-        law8221Title: '5. Loi 82-21 & Decision ANRE 04/26 (Injection Excedent)',
+        law8221Title: '5. Proxy Loi 82-21 & frontière fiscale ANRE 04/26',
         law8221Body: [
-          'Mode Zero-Injection : pGridExport = 0 kW strictement sur les 96 pas.',
-          'Mode Loi 82-21 : Aucune bride instantanee artificielle a 20% de onduleur. Plafond energie cumulee journaliere de 20% (sum(E_export) <= 0.20 * sum(E_pv_available)), simplification sur 24h du plafond reglementaire annuel de 20% de la Loi 82-21.',
-          'Tarifs rachat excedent Decision ANRE 04/26 (2026-2027) : 0.21 MAD/kWh en HPT et 0.18 MAD/kWh en HC/HP.',
+          'Mode Zéro injection : pGridExport = 0 kW strictement sur les 96 pas.',
+          'Mode Loi 82-21 (Proxy 20%/j) : plafond journalier cumulé <= 20% de l\'énergie PV disponible, proxy illustratif sur 24h du plafond annuel réglementaire de 20% (règlement mensuel / régularisation annuelle).',
+          'Frontière fiscale : les tarifs d\'excédent Décision ANRE 04/26 (0.21 MAD/kWh HPT, 0.18 MAD/kWh HC/HPL) sont HT / hors TSS alors que les tarifs de soutirage sont TTC. Les résultats représentent des coûts indicatifs et non une facture ONEE contractuelle.',
         ],
-        valuationTitle: '6. Valorisation Stockage & Facteur Emission CO2',
+        valuationTitle: '6. Valorisation stockage & facteur d\'émission CO2',
         valuationBody: [
-          'Afin de ne pas compter la decharge des 50% SoC initiaux comme economie gratuite, le delta stocke deltaE = ((SoC_final - SoC_init)/100) * C est valorise au tarif HC (0.7131 MAD/kWh) dans le Cout Net Journalier Ajuste SoC.',
-          'Facteur emission reseau marocain : 0.65 kg CO2 / kWh.',
+          'Afin de ne pas compter la décharge des 50% SoC initiaux comme économie gratuite, le delta stocké deltaE = ((SoC_final - SoC_init)/100) * C est valorisé au tarif HC TTC (0.7398 MAD/kWh) dans le Coût indicatif ajusté SoC.',
+          'Facteur d\'émission réseau marocain : 0.65 kg CO2 / kWh.',
+        ],
+        assumptionsTitle: '7. Limites de modélisation & transparence',
+        assumptionsBody: [
+          'Modèle quasi-statique 15 min en puissance active à facteur de puissance constant (PF = 0.90) ; pas de modélisation dynamique de puissance réactive Q ni de batteries de condensateurs.',
+          'Contrôleur déterministe à règles avec anticipation sur profil nominal (aveugle aux défauts futurs pour garantir la causalité stricte).',
+          'Profils industriels 15 min (charge, irradiance, température ambiante) synthétiques conçus pour la démonstration d\'ingénierie.',
         ],
       },
-      footerCredit: 'Concu par Abdallah Moumni',
+      footerCredit: 'Conçu par Abdallah Moumni',
     },
     footer: {
       developedBy: 'Développé par ',
@@ -800,18 +838,18 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     welcome: {
       eyebrow: 'SIMULATEUR SCADA & EMS',
       headline: 'Pilotez solaire, BESS et réseau 22 kV.',
-      tagline: 'Simulateur industriel 24h avec tarifs ONEE MT.',
+      tagline: 'Simulateur industriel 24h avec tarifs ONEE MTG.',
       pills: ['500 kWc PV', '400 kWh BESS', '22 kV MT'],
       launchCta: 'Lancer le simulateur',
       returnCta: 'Retour au simulateur',
       quickTour: 'Aperçu rapide (15s)',
       back: 'Retour',
-      tourTitle: 'Tarif ONEE MT 24h & Commandes',
-      tourTariffLabel: 'Hiver 2026 TTC | Loi 82-21 en option',
+      tourTitle: 'Tarif ONEE MTG 24h & commandes',
+      tourTariffLabel: 'ONEE MTG 22 kV (Hiver GMT, TTC) | Proxy Loi 82-21 en option',
       tourBullets: [
-        'Comparez Autoconsommation, Écrêtage (≤ 350 kW) et Arbitrage TOU.',
-        'Injectez Coupure Réseau ou défauts PV pour tester CB-01 et les alarmes.',
-        'Auditez le bilan ROI 3 scénarios ajusté SoC et exportez le CSV 96 pas.',
+        'Comparez Autoconsommation, Écrêtage (≤ 350 kW éq.) et Arbitrage TOU.',
+        'Injectez Coupure réseau ou défauts PV pour tester CB-01 et les alarmes.',
+        'Auditez les coûts indicatifs 3 scénarios ajustés SoC et exportez le CSV 96 pas.',
       ],
     },
   },

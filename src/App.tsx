@@ -219,7 +219,7 @@ export default function App() {
 
       <main className="flex-1 max-w-[1480px] w-full mx-auto px-3 py-3">
         {activeTab === 'operations' && (
-          <OperationsView step={currentStep} site={site} t={t} />
+          <OperationsView step={currentStep} site={site} lang={lang} t={t} />
         )}
         {activeTab === 'curves' && (
           <CurvesView

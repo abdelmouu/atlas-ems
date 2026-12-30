@@ -1,4 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { getPreset } from '../src/data/presets';
+import { getBessOneWayEfficiency } from '../src/engine/bessModel';
+import { computeBaselineLookahead } from '../src/engine/emsSolver';
 import { createFaultEvent } from '../src/engine/faultManager';
 import { runSimulation, runThreeScenarioComparison } from '../src/engine/simulator';
 import {
@@ -79,6 +82,32 @@ describe('EMS Strategies, Power Conservation & Boot Requirements', () => {
     }
   });
 
+  it('maintains strict AC-to-DC-to-AC round-trip dimensional consistency in baseline lookahead', () => {
+    const preset = getPreset('agadir_agro');
+    const lookahead = computeBaselineLookahead(DEFAULT_SITE_CONFIG, preset, 'winter');
+    const eta = getBessOneWayEfficiency(DEFAULT_SITE_CONFIG);
+
+    expect(lookahead.expectedPvSurplusAcKwh).toBeGreaterThan(100);
+    expect(lookahead.expectedPvStoredDcKwh).toBeCloseTo(
+      lookahead.expectedPvSurplusAcKwh * eta,
+      8
+    );
+    expect(lookahead.expectedPvRecoverableAcKwh).toBeCloseTo(
+      lookahead.expectedPvSurplusAcKwh * eta * eta,
+      8
+    );
+    expect(lookahead.expectedPvRecoverableAcKwh).toBeCloseTo(
+      lookahead.expectedPvSurplusAcKwh * DEFAULT_SITE_CONFIG.bessRoundTripEff,
+      8
+    );
+
+    const expectedRawTarget =
+      DEFAULT_SITE_CONFIG.socMaxPct -
+      (lookahead.expectedPvStoredDcKwh / DEFAULT_SITE_CONFIG.bessCapacityKwh) * 100;
+    const expectedClamped = Math.max(45, Math.min(88, expectedRawTarget));
+    expect(lookahead.socTargetHcArbitragePct).toBeCloseTo(expectedClamped, 8);
+  });
+
   it('guarantees active BESS CHARGING (not IDLE) at boot stepIndex = 46 (11:30) on default settings', () => {
     const res = runSimulation({
       site: DEFAULT_SITE_CONFIG,
@@ -95,6 +124,7 @@ describe('EMS Strategies, Power Conservation & Boot Requirements', () => {
     expect(bootStep.bessNetKw).toBeLessThan(-50);
     expect(bootStep.bessMode).toBe('CHARGE');
     expect(bootStep.pvAvailableKw).toBeGreaterThan(bootStep.loadDemandKw);
+    expect(bootStep.dispatchReasonCode).toBe('PV_SURPLUS_CHARGE');
   });
 
   it('Peak Shaving keeps peak grid import <= 350 kW and eliminates overshoot penalty on agadir_agro', () => {

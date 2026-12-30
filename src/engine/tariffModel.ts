@@ -8,16 +8,16 @@ import {
 import { ExportMode, TariffPeriod, TariffSeason } from './types';
 
 /**
- * Maps a 15-min stepIndex (0..95) and season to the official Moroccan ONEE MT tariff period:
- * Winter (Oct-Mar): HC 22:00-07:00, HP 07:00-17:00, HPT 17:00-22:00
- * Summer (Apr-Sep): HC 23:00-07:00, HP 07:00-18:00, HPT 18:00-23:00
+ * Maps a 15-min stepIndex (0..95) and season to the official Moroccan ONEE MTG tariff period (GMT basis):
+ * Winter (Oct-Mar): HC 22:00-07:00, HPL 07:00-17:00, HPT 17:00-22:00
+ * Summer (Apr-Sep): HC 23:00-07:00, HPL 07:00-18:00, HPT 18:00-23:00
  */
 export function getTariffPeriod(stepIndex: number, season: TariffSeason): TariffPeriod {
   const hour = Math.floor((stepIndex * 15) / 60) % 24;
   const schedule = ONEE_SEASON_SCHEDULES[season];
 
-  if (hour >= schedule.hpStartHour && hour < schedule.hpEndHour) {
-    return 'HP';
+  if (hour >= schedule.hplStartHour && hour < schedule.hplEndHour) {
+    return 'HPL';
   }
   if (hour >= schedule.hptStartHour && hour < schedule.hptEndHour) {
     return 'HPT';
@@ -37,7 +37,7 @@ export function getExportRateMadPerKwh(period: TariffPeriod, exportMode: ExportM
 }
 
 /**
- * Computes the triggered monthly ONEE MT subscribed power overshoot penalty (MAD TTC / month).
+ * Computes hypothetical monthly ONEE MTG subscribed power overshoot (RDPS) exposure (MAD TTC / month).
  * Never added into the 24-hour daily energy cost.
  */
 export function computeMonthlyOvershootPenaltyMad(
@@ -54,7 +54,7 @@ export function computeMonthlyOvershootPenaltyMad(
 }
 
 /**
- * Computes Stored Energy Delta Valuation at HC tariff (0.7131 MAD/kWh):
+ * Computes Stored Energy Delta Valuation at HC tariff (0.7398 MAD TTC/kWh):
  * positive if end-of-day SoC > initial SoC (extra stored energy value),
  * negative if battery was net discharged over the 24h day.
  */

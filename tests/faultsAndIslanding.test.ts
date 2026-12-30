@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createFaultEvent } from '../src/engine/faultManager';
-import { runSimulation } from '../src/engine/simulator';
+import { runSimulation, runThreeScenarioComparison } from '../src/engine/simulator';
 import {
   DEFAULT_SITE_CONFIG,
   EmsStrategy,
@@ -175,6 +175,43 @@ describe('Strict Fault Causality & Islanding Protection', () => {
     const expectedUnservedKwh = res.steps.reduce((acc, s) => acc + s.loadShedKw * s.dtHours, 0);
     expect(res.summary.totalLoadShedKwh).toBeGreaterThan(0);
     expect(res.summary.totalLoadShedKwh).toBeCloseTo(expectedUnservedKwh, 6);
+  });
+
+  it('PV Only anti-islanding trips PV to 0 kW and sheds 100% load during grid_outage while AtlasEMS grid-forming BESS maintains supply', () => {
+    const t = 46; // 11:30 strong midday sun
+    const comp = runThreeScenarioComparison({
+      site: DEFAULT_SITE_CONFIG,
+      presetId: 'agadir_agro',
+      strategy: 'peak_shaving',
+      season: 'winter',
+      exportMode: 'zero_export',
+      faults: [createFaultEvent('grid_outage', t)],
+    });
+
+    // PV Only has no grid-forming BESS -> anti-islanding trips PV & serves 0 kW from step t onward
+    for (let k = t; k < 96; k++) {
+      const pvStep = comp.pvOnly.steps[k];
+      expect(pvStep.isIslanded).toBe(true);
+      expect(pvStep.isPvAntiIslandingTrip).toBe(true);
+      expect(pvStep.dispatchReasonCode).toBe('ISLANDED_PV_ANTI_ISLANDING_TRIP');
+      expect(pvStep.pvUsedKw).toBe(0);
+      expect(pvStep.pvCurtailedKw).toBeCloseTo(pvStep.pvAvailableKw, 6);
+      expect(pvStep.loadServedKw).toBe(0);
+      expect(pvStep.loadShedKw).toBeCloseTo(pvStep.loadDemandKw, 6);
+      expect(pvStep.gridImportKw).toBe(0);
+      expect(pvStep.gridExportKw).toBe(0);
+      expect(pvStep.balanceResidualKw).toBe(0);
+    }
+
+    // AtlasEMS (with grid-forming BESS PCS) keeps serving 100% midday load at step 46
+    const emsStep46 = comp.atlasEms.steps[t];
+    expect(emsStep46.isIslanded).toBe(true);
+    expect(emsStep46.isPvAntiIslandingTrip).toBe(false);
+    expect(emsStep46.loadServedKw).toBeCloseTo(emsStep46.loadDemandKw, 6);
+    expect(emsStep46.loadShedKw).toBe(0);
+    expect(comp.atlasEms.summary.totalLoadShedKwh).toBeLessThan(
+      comp.pvOnly.summary.totalLoadShedKwh
+    );
   });
 
   it('[SYS-READY] alarm messages contain localized human-readable labels with zero raw snake_case enum IDs', () => {

@@ -453,7 +453,8 @@ export const SingleLineDesktopSvg: React.FC<SingleLineDesktopSvgProps> = ({
           fontSize="10.5"
           fontFamily="'IBM Plex Mono', monospace"
         >
-          {t.kpi.subscribedLimit}: {site.subscribedPowerKw} kW | {(Math.abs(step.gridNetKw) / site.powerFactor).toFixed(0)} kVA
+          {t.kpi.subscribedLimit}: {site.subscribedPowerKw} {t.kpi.subscribedEqUnit} |{' '}
+          {(Math.abs(step.gridNetKw) / site.powerFactor).toFixed(0)} kVA
         </text>
         <text
           x="550"
@@ -467,7 +468,7 @@ export const SingleLineDesktopSvg: React.FC<SingleLineDesktopSvgProps> = ({
             ? `${t.kpi.overshoot}: +${(step.gridImportKw - site.subscribedPowerKw).toFixed(1)} kW`
             : step.isIslanded
               ? 'CB-01 TRIPPED | 0.0 kW'
-              : `${t.badges.normal} (≤ ${site.subscribedPowerKw} kW)`}
+              : `${t.badges.normal} (≤ ${site.subscribedPowerKw} ${t.kpi.subscribedEqUnit})`}
         </text>
       </g>
 
@@ -547,15 +548,15 @@ export const SingleLineDesktopSvg: React.FC<SingleLineDesktopSvgProps> = ({
         />
         <FlowChevron x={PV_X} y={242} direction="up" color="#D97706" visible={pvActive} />
 
-        {/* Breaker CB-02 */}
+        {/* Breaker CB-02 (trips OPEN on anti-islanding when no grid-forming BESS is present) */}
         <IecBreaker
           x={PV_X}
           yTop={254}
           id="CB-02"
           labelSide="right"
-          isOpen={false}
+          isOpen={step.isPvAntiIslandingTrip}
           isAlert={step.activeFaults.includes('pv_string_fault') || step.activeFaults.includes('inverter_derating')}
-          stateLabel={t.badges.closed}
+          stateLabel={step.isPvAntiIslandingTrip ? t.badges.open : t.badges.closed}
         />
 
         {/* IEC 60617 DC/AC Inverter INV-01 */}

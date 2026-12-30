@@ -9,6 +9,7 @@ import {
 import { computePvStep } from './pvModel';
 import { getTariffPeriod } from './tariffModel';
 import {
+  DispatchReasonCode,
   DT_HOURS,
   EmsStrategy,
   ExportMode,
@@ -21,16 +22,21 @@ import {
 } from './types';
 
 export interface BaselineLookahead {
-  expectedPvSurplusKwh: number;
+  /** Total baseline PV surplus energy at the AC bus (kWh AC). */
+  expectedPvSurplusAcKwh: number;
+  /** Baseline PV surplus energy stored in DC battery after charging efficiency eta (kWh DC). */
+  expectedPvStoredDcKwh: number;
+  /** Baseline PV surplus energy recoverable back to AC bus after full RTE eta^2 (kWh AC). */
+  expectedPvRecoverableAcKwh: number;
   socTargetHcArbitragePct: number;
   baselinePvAvailableKw: number[];
   /**
-   * For each step t, total AC peak-shaving energy (kWh) required from t..95
+   * For each step t, total AC peak-shaving energy (kWh AC) required from t..95
    * before the next PV surplus window (used for causal Peak Shaving HC pre-charge).
    */
   upcomingPeakEnergyBeforeSurplusKwh: number[];
   /**
-   * Total baseline peak-shaving AC energy (kWh) across the full day.
+   * Total baseline peak-shaving AC energy (kWh AC) across the full day.
    */
   totalDailyPeakShaveKwh: number;
 }
@@ -65,6 +71,8 @@ export interface StepDispatchOutput {
   gridExportKw: number;
   gridNetKw: number;
   gridMode: GridMode;
+  isPvAntiIslandingTrip: boolean;
+  dispatchReasonCode: DispatchReasonCode;
   balanceResidualKw: number;
 }
 
@@ -77,6 +85,7 @@ function clamp(value: number, min: number, max: number): number {
 /**
  * Computes baseline (non-fault!) lookahead metrics for Peak Shaving & Tariff Arbitrage.
  * Strictly fault-blind to uphold causality (steps 0..t-1 never see a fault at step t).
+ * Maintains strict AC/DC dimensional consistency using one-way efficiency eta = sqrt(RTE).
  */
 export function computeBaselineLookahead(
   site: SiteConfig,
@@ -84,7 +93,7 @@ export function computeBaselineLookahead(
   _season: TariffSeason
 ): BaselineLookahead {
   const baselinePvAvailableKw: number[] = new Array(STEPS_PER_DAY);
-  let expectedPvSurplusKwh = 0;
+  let expectedPvSurplusAcKwh = 0;
   let totalDailyPeakShaveKwh = 0;
 
   for (let t = 0; t < STEPS_PER_DAY; t++) {
@@ -95,7 +104,7 @@ export function computeBaselineLookahead(
     });
     baselinePvAvailableKw[t] = pv.pvAvailableKw;
     const surplusKw = Math.max(0, pv.pvAvailableKw - preset.loadKw[t]);
-    expectedPvSurplusKwh += surplusKw * DT_HOURS;
+    expectedPvSurplusAcKwh += surplusKw * DT_HOURS;
 
     const netLoadKw = Math.max(0, preset.loadKw[t] - pv.pvAvailableKw);
     if (netLoadKw > site.subscribedPowerKw) {
@@ -103,10 +112,14 @@ export function computeBaselineLookahead(
     }
   }
 
-  // Per spec: socTargetHc = clamp(socMax - (E_pv_surplus_expected / bessCapacityKwh) * 100, 45%, 88%)
+  const eta = getBessOneWayEfficiency(site);
+  const expectedPvStoredDcKwh = expectedPvSurplusAcKwh * eta;
+  const expectedPvRecoverableAcKwh = expectedPvSurplusAcKwh * (eta * eta);
+
+  // HC TOU SoC headroom target reserves exact DC battery storage capacity for expected PV surplus
   const rawTargetHc =
     site.bessCapacityKwh > 0
-      ? site.socMaxPct - (expectedPvSurplusKwh / site.bessCapacityKwh) * 100
+      ? site.socMaxPct - (expectedPvStoredDcKwh / site.bessCapacityKwh) * 100
       : site.socMinPct;
   const socTargetHcArbitragePct = clamp(
     rawTargetHc,
@@ -132,7 +145,9 @@ export function computeBaselineLookahead(
   }
 
   return {
-    expectedPvSurplusKwh,
+    expectedPvSurplusAcKwh,
+    expectedPvStoredDcKwh,
+    expectedPvRecoverableAcKwh,
     socTargetHcArbitragePct,
     baselinePvAvailableKw,
     upcomingPeakEnergyBeforeSurplusKwh,
@@ -185,6 +200,31 @@ export function solveEmsStep(input: StepDispatchInput): StepDispatchOutput {
   // ISLANDED MODE (Grid Outage: CB-01 OPEN -> pGridImport = 0, pGridExport = 0)
   // -------------------------------------------------------------------------
   if (isIslanded) {
+    // Anti-islanding physics: a grid-following PV inverter cannot energize an isolated
+    // AC bus without a grid-forming BESS/PCS source present.
+    const hasGridFormingBess = site.bessMaxPowerKw > 0 && site.bessCapacityKwh > 0;
+    if (!hasGridFormingBess) {
+      return {
+        loadServedKw: 0,
+        loadShedKw: loadDemandKw,
+        pvUsedKw: 0,
+        pvCurtailedKw: pvAvailableKw,
+        bessChargeKw: 0,
+        bessDischargeKw: 0,
+        bessNetKw: 0,
+        bessMode: 'IDLE',
+        socEndPct: socStartPct,
+        efcDelta: 0,
+        gridImportKw: 0,
+        gridExportKw: 0,
+        gridNetKw: 0,
+        gridMode: 'ISLANDED',
+        isPvAntiIslandingTrip: true,
+        dispatchReasonCode: 'ISLANDED_PV_ANTI_ISLANDING_TRIP',
+        balanceResidualKw: 0,
+      };
+    }
+
     if (pvAvailableKw >= loadDemandKw) {
       const surplus = pvAvailableKw - loadDemandKw;
       const requestedCharge = Math.min(surplus, maxBessCharge);
@@ -210,11 +250,14 @@ export function solveEmsStep(input: StepDispatchInput): StepDispatchOutput {
         gridExportKw: 0,
         gridNetKw: 0,
         gridMode: 'ISLANDED',
+        isPvAntiIslandingTrip: false,
+        dispatchReasonCode:
+          pvCurtailedKw > 0.1 ? 'ISLANDED_PV_CURTAILMENT' : 'ISLANDED_PV_SURPLUS_CHARGE',
         balanceResidualKw: residual,
       };
     }
 
-    // Islanded deficit: BESS covers as much as possible, shed remainder if SoC hits floor
+    // Islanded deficit: grid-forming BESS PCS covers as much as possible, shed remainder
     const deficit = loadDemandKw - pvAvailableKw;
     const requestedDischarge = Math.min(deficit, maxBessDischarge);
     const bess = applyBessStep(site, socStartPct, requestedDischarge, DT_HOURS);
@@ -223,6 +266,14 @@ export function solveEmsStep(input: StepDispatchInput): StepDispatchOutput {
     const loadServedKw = pvUsedKw + bess.bessDischargeKw;
     const loadShedKw = Math.max(0, loadDemandKw - loadServedKw);
     const residual = loadServedKw - (pvUsedKw + bess.bessDischargeKw - bess.bessChargeKw);
+
+    let dispatchReasonCode: DispatchReasonCode = 'ISLANDED_BESS_BACKUP';
+    if (loadShedKw > 0.1) {
+      dispatchReasonCode =
+        bess.socEndPct <= site.socMinPct + 1e-3
+          ? 'ISLANDED_LOAD_SHED_SOC'
+          : 'ISLANDED_LOAD_SHED_PCS';
+    }
 
     return {
       loadServedKw,
@@ -239,6 +290,8 @@ export function solveEmsStep(input: StepDispatchInput): StepDispatchOutput {
       gridExportKw: 0,
       gridNetKw: 0,
       gridMode: 'ISLANDED',
+      isPvAntiIslandingTrip: false,
+      dispatchReasonCode,
       balanceResidualKw: residual,
     };
   }
@@ -271,14 +324,16 @@ export function solveEmsStep(input: StepDispatchInput): StepDispatchOutput {
       const excessAboveSub = netDemand - site.subscribedPowerKw;
       requestedBessNetKw = Math.min(excessAboveSub, maxBessDischarge);
     } else if (tariffPeriod === 'HC' && site.bessCapacityKwh > 0) {
-      // Pre-charge safely from HC grid only if stored energy is insufficient for upcoming peaks
-      // before the next solar surplus OR if full-day peak shaving needs more than expected PV surplus
+      // Pre-charge safely from HC grid only if stored AC-recoverable energy is insufficient
+      // for upcoming peaks before the next solar surplus OR if full-day peak shaving needs
+      // more than recoverable AC energy from expected PV surplus (eta^2 round-trip).
       const eta = getBessOneWayEfficiency(site);
       const currentAvailAcKwh = getAvailableAcDischargeEnergyKwh(site, socStartPct);
       const peakBeforeSurplus = baselineLookahead.upcomingPeakEnergyBeforeSurplusKwh[stepIndex] * 1.15;
       const deficitAfterPvSurplus = Math.max(
         0,
-        baselineLookahead.totalDailyPeakShaveKwh * 1.15 - baselineLookahead.expectedPvSurplusKwh * eta
+        baselineLookahead.totalDailyPeakShaveKwh * 1.15 -
+          baselineLookahead.expectedPvRecoverableAcKwh
       );
       const neededAcKwh = Math.max(peakBeforeSurplus, deficitAfterPvSurplus);
 
@@ -294,7 +349,7 @@ export function solveEmsStep(input: StepDispatchInput): StepDispatchOutput {
     }
   } else if (strategy === 'tariff_arbitrage') {
     if (tariffPeriod === 'HC') {
-      // Charge from HC grid up to smart target SoC (accounting for solar surplus lookahead),
+      // Charge from HC grid up to smart target SoC (accounting for solar surplus DC headroom),
       // while strictly respecting subscribedPowerKw.
       if (netDemand > site.subscribedPowerKw) {
         requestedBessNetKw = Math.min(netDemand - site.subscribedPowerKw, maxBessDischarge);
@@ -308,13 +363,13 @@ export function solveEmsStep(input: StepDispatchInput): StepDispatchOutput {
           requestedBessNetKw = -safeChargeKw;
         }
       }
-    } else if (tariffPeriod === 'HP') {
-      // During HP: only discharge if grid import would exceed subscribedPowerKw
+    } else if (tariffPeriod === 'HPL') {
+      // During HPL (Standard): only discharge if grid import would exceed subscribedPowerKw
       if (netDemand > site.subscribedPowerKw) {
         requestedBessNetKw = Math.min(netDemand - site.subscribedPowerKw, maxBessDischarge);
       }
     } else {
-      // During HPT (Peak, 1.3645 MAD/kWh): aggressively discharge BESS down to socMin
+      // During HPT (Peak, 1.4157 MAD TTC/kWh): aggressively discharge BESS down to socMin
       requestedBessNetKw = Math.min(netDemand, maxBessDischarge);
     }
   }
@@ -359,6 +414,35 @@ export function solveEmsStep(input: StepDispatchInput): StepDispatchOutput {
     gridMode = 'EXPORT';
   }
 
+  let dispatchReasonCode: DispatchReasonCode = 'GRID_SUPPLY_NORMAL';
+  if (netDemand <= 0) {
+    if (pvCurtailedKw > 0.1) {
+      dispatchReasonCode = 'PV_SURPLUS_CURTAIL';
+    } else if (gridExportKw > 0.1) {
+      dispatchReasonCode = 'PV_SURPLUS_EXPORT';
+    } else if (bess.bessChargeKw > 0.1) {
+      dispatchReasonCode = 'PV_SURPLUS_CHARGE';
+    }
+  } else if (strategy === 'peak_shaving') {
+    if (bess.bessDischargeKw > 0.1) {
+      dispatchReasonCode = 'PEAK_SHAVING_DISCHARGE';
+    } else if (bess.bessChargeKw > 0.1) {
+      dispatchReasonCode = 'PEAK_SHAVING_HC_PRECHARGE';
+    }
+  } else if (strategy === 'tariff_arbitrage') {
+    if (bess.bessChargeKw > 0.1) {
+      dispatchReasonCode = 'ARBITRAGE_HC_PRECHARGE';
+    } else if (bess.bessDischargeKw > 0.1 && tariffPeriod === 'HPT') {
+      dispatchReasonCode = 'ARBITRAGE_HPT_DISCHARGE';
+    } else if (bess.bessDischargeKw > 0.1) {
+      dispatchReasonCode = 'PEAK_SHAVING_DISCHARGE';
+    }
+  } else if (strategy === 'self_consumption') {
+    if (bess.bessDischargeKw > 0.1) {
+      dispatchReasonCode = 'SELF_CONSUMPTION_DISCHARGE';
+    }
+  }
+
   const balanceResidualKw =
     loadServedKw -
     (pvUsedKw + bess.bessDischargeKw - bess.bessChargeKw + gridImportKw - gridExportKw);
@@ -378,6 +462,8 @@ export function solveEmsStep(input: StepDispatchInput): StepDispatchOutput {
     gridExportKw,
     gridNetKw,
     gridMode,
+    isPvAntiIslandingTrip: false,
+    dispatchReasonCode,
     balanceResidualKw,
   };
 }

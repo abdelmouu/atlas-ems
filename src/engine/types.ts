@@ -4,7 +4,7 @@ export type EmsStrategy = 'self_consumption' | 'peak_shaving' | 'tariff_arbitrag
 
 export type TariffSeason = 'winter' | 'summer';
 
-export type TariffPeriod = 'HC' | 'HP' | 'HPT';
+export type TariffPeriod = 'HC' | 'HPL' | 'HPT';
 
 export type ExportMode = 'zero_export' | 'law_82_21';
 
@@ -19,6 +19,23 @@ export type AlarmSeverity = 'CRITICAL' | 'WARNING' | 'INFO';
 export type BessMode = 'CHARGE' | 'DISCHARGE' | 'IDLE';
 
 export type GridMode = 'IMPORT' | 'EXPORT' | 'ISLANDED' | 'IDLE';
+
+export type DispatchReasonCode =
+  | 'ISLANDED_PV_ANTI_ISLANDING_TRIP'
+  | 'ISLANDED_PV_SURPLUS_CHARGE'
+  | 'ISLANDED_PV_CURTAILMENT'
+  | 'ISLANDED_BESS_BACKUP'
+  | 'ISLANDED_LOAD_SHED_SOC'
+  | 'ISLANDED_LOAD_SHED_PCS'
+  | 'PV_SURPLUS_CHARGE'
+  | 'PV_SURPLUS_EXPORT'
+  | 'PV_SURPLUS_CURTAIL'
+  | 'PEAK_SHAVING_DISCHARGE'
+  | 'PEAK_SHAVING_HC_PRECHARGE'
+  | 'ARBITRAGE_HC_PRECHARGE'
+  | 'ARBITRAGE_HPT_DISCHARGE'
+  | 'SELF_CONSUMPTION_DISCHARGE'
+  | 'GRID_SUPPLY_NORMAL';
 
 export interface SiteConfig {
   pvDcCapacityKwp: number;
@@ -87,7 +104,9 @@ export interface StepTelemetry {
   gridNetKw: number; // >0 IMPORT, <0 EXPORT
   gridMode: GridMode;
   isIslanded: boolean;
+  isPvAntiIslandingTrip: boolean;
   isOvershoot: boolean;
+  dispatchReasonCode: DispatchReasonCode;
   balanceResidualKw: number;
   importCostMad: number;
   exportRevenueMad: number;
@@ -109,7 +128,7 @@ export interface AlarmEntry {
 
 export interface CostBreakdownByPeriod {
   hcImportCostMad: number;
-  hpImportCostMad: number;
+  hplImportCostMad: number;
   hptImportCostMad: number;
   exportCreditMad: number;
 }

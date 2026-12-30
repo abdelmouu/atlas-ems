@@ -246,6 +246,9 @@ export const ControlDrawer: React.FC<ControlDrawerProps> = ({
                 <p className="mt-1 text-[10px] tabular-nums-mono text-text-secondary">
                   {season === 'winter' ? t.seasons.winterWindow : t.seasons.summerWindow}
                 </p>
+                <p className="mt-1 text-[10px] text-text-secondary leading-snug">
+                  {t.seasons.gmtNote}
+                </p>
               </div>
 
               {/* Export Policy Toggle */}
@@ -259,7 +262,7 @@ export const ControlDrawer: React.FC<ControlDrawerProps> = ({
                       key={mode}
                       type="button"
                       onClick={() => onChangeExportMode(mode)}
-                      className={`px-2 py-1.5 text-xs font-semibold border ${
+                      className={`px-2 py-1.5 text-[11px] font-semibold border leading-tight ${
                         exportMode === mode
                           ? 'bg-text-primary text-instrument border-text-primary'
                           : 'bg-surface text-text-primary border-border-subtle hover:border-border-strong'
@@ -269,7 +272,7 @@ export const ControlDrawer: React.FC<ControlDrawerProps> = ({
                     </button>
                   ))}
                 </div>
-                <p className="mt-1 text-[10px] text-text-secondary">
+                <p className="mt-1 text-[10px] text-text-secondary leading-snug">
                   {exportMode === 'zero_export'
                     ? t.exportModes.zeroExportHint
                     : t.exportModes.law8221Hint}
@@ -371,12 +374,14 @@ export const ControlDrawer: React.FC<ControlDrawerProps> = ({
 
                 {/* ONEE Subscribed Power */}
                 <div>
-                  <div className="flex justify-between text-[11px] mb-1">
+                  <div className="flex justify-between text-[11px] mb-1 gap-1">
                     <span className="font-medium text-text-primary">
                       {t.drawer.subscribedPowerLabel}
                     </span>
-                    <span className="tabular-nums-mono font-semibold">
-                      {site.subscribedPowerKw} kW
+                    <span className="tabular-nums-mono font-semibold text-right">
+                      {site.subscribedPowerKw} {t.kpi.subscribedEqUnit} (
+                      {Math.round(site.subscribedPowerKw / site.powerFactor)} kVA @ PF{' '}
+                      {site.powerFactor.toFixed(2)})
                     </span>
                   </div>
                   <input

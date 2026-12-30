@@ -64,7 +64,7 @@ export function runSimulation(
   let maxBalanceResidualKw = 0;
 
   let hcImportCostMad = 0;
-  let hpImportCostMad = 0;
+  let hplImportCostMad = 0;
   let hptImportCostMad = 0;
   let exportCreditMad = 0;
 
@@ -129,7 +129,7 @@ export function runSimulation(
     const stepNetCostMad = importCostMad - exportRevenueMad;
 
     if (tariffPeriod === 'HC') hcImportCostMad += importCostMad;
-    else if (tariffPeriod === 'HP') hpImportCostMad += importCostMad;
+    else if (tariffPeriod === 'HPL') hplImportCostMad += importCostMad;
     else hptImportCostMad += importCostMad;
     exportCreditMad += exportRevenueMad;
 
@@ -148,7 +148,7 @@ export function runSimulation(
 
     // Emit accurate causal load-shedding CRITICAL alarms during islanding
     if (dispatch.loadShedKw > 0.1) {
-      if (site.bessCapacityKwh <= 0) {
+      if (dispatch.isPvAntiIslandingTrip || site.bessCapacityKwh <= 0 || site.bessMaxPowerKw <= 0) {
         if (!wasNoBessShedding) {
           wasNoBessShedding = true;
           alarms.push({
@@ -156,10 +156,10 @@ export function runSimulation(
             stepIndex: t,
             timeLabel,
             severity: 'CRITICAL',
-            source: 'CB-04 / EMS',
+            source: 'CB-02 / CB-04',
             code: 'ALM-LOAD-SHED',
-            messageEn: `Islanded PV deficit with no BESS installed: shedding ${dispatch.loadShedKw.toFixed(1)} kW plant load.`,
-            messageFr: `Deficit PV en ilotage sans BESS : delestage de ${dispatch.loadShedKw.toFixed(1)} kW de charge usine.`,
+            messageEn: `Anti-islanding trip (no grid-forming BESS): PV disconnected and shedding ${dispatch.loadShedKw.toFixed(1)} kW plant load.`,
+            messageFr: `Déclenchement anti-îlotage (sans BESS formateur de réseau) : PV déconnecté et délestage de ${dispatch.loadShedKw.toFixed(1)} kW de charge usine.`,
           });
         }
       } else if (dispatch.socEndPct <= site.socMinPct + 1e-3) {
@@ -173,7 +173,7 @@ export function runSimulation(
             source: 'CB-04 / BESS',
             code: 'ALM-LOAD-SHED-SOC',
             messageEn: `BESS reached ${site.socMinPct}% SoC floor during islanding: shedding ${dispatch.loadShedKw.toFixed(1)} kW non-critical load.`,
-            messageFr: `Plancher SoC BESS ${site.socMinPct}% atteint en ilotage : delestage de ${dispatch.loadShedKw.toFixed(1)} kW de charge non prioritaire.`,
+            messageFr: `Plancher SoC BESS ${site.socMinPct}% atteint en îlotage : délestage de ${dispatch.loadShedKw.toFixed(1)} kW de charge non prioritaire.`,
           });
         }
       } else {
@@ -187,7 +187,7 @@ export function runSimulation(
             source: 'CB-04 / PCS-01',
             code: 'ALM-LOAD-SHED-PCS',
             messageEn: `Islanded demand exceeded PCS discharge rating (${site.bessMaxPowerKw} kW): shedding ${dispatch.loadShedKw.toFixed(1)} kW (SoC ${dispatch.socEndPct.toFixed(1)}%).`,
-            messageFr: `Demande ilotee superieure a la puissance PCS (${site.bessMaxPowerKw} kW) : delestage de ${dispatch.loadShedKw.toFixed(1)} kW (SoC ${dispatch.socEndPct.toFixed(1)}%).`,
+            messageFr: `Demande îlotée supérieure à la puissance PCS (${site.bessMaxPowerKw} kW) : délestage de ${dispatch.loadShedKw.toFixed(1)} kW (SoC ${dispatch.socEndPct.toFixed(1)}%).`,
           });
         }
       }
@@ -207,8 +207,8 @@ export function runSimulation(
         severity: 'WARNING',
         source: 'METER-MT',
         code: 'ALM-PS-OVER',
-        messageEn: `Grid import (${dispatch.gridImportKw.toFixed(1)} kW) exceeded ONEE subscribed limit (${site.subscribedPowerKw} kW).`,
-        messageFr: `Soutirage reseau (${dispatch.gridImportKw.toFixed(1)} kW) superieur a la puissance souscrite ONEE (${site.subscribedPowerKw} kW).`,
+        messageEn: `Grid import (${dispatch.gridImportKw.toFixed(1)} kW) exceeded ONEE subscribed limit (${site.subscribedPowerKw} kW eq.).`,
+        messageFr: `Soutirage réseau (${dispatch.gridImportKw.toFixed(1)} kW) supérieur à la puissance souscrite ONEE (${site.subscribedPowerKw} kW éq.).`,
       });
     } else if (!isOvershoot) {
       wasOvershooting = false;
@@ -251,7 +251,9 @@ export function runSimulation(
       gridNetKw: dispatch.gridNetKw,
       gridMode: dispatch.gridMode,
       isIslanded: faultMods.isIslanded,
+      isPvAntiIslandingTrip: dispatch.isPvAntiIslandingTrip,
       isOvershoot,
+      dispatchReasonCode: dispatch.dispatchReasonCode,
       balanceResidualKw: dispatch.balanceResidualKw,
       importCostMad,
       exportRevenueMad,
@@ -281,11 +283,11 @@ export function runSimulation(
   };
   const exportLabelEn: Record<SimulationInput['exportMode'], string> = {
     zero_export: 'Zero-Export',
-    law_82_21: 'Law 82-21',
+    law_82_21: 'Law 82-21 (Daily 20% Proxy)',
   };
   const exportLabelFr: Record<SimulationInput['exportMode'], string> = {
     zero_export: 'Zéro injection',
-    law_82_21: 'Loi 82-21',
+    law_82_21: 'Loi 82-21 (Proxy 20%/j)',
   };
 
   // Informational system boot entry so Alarms view always shows clean SCADA commissioning record
@@ -296,8 +298,8 @@ export function runSimulation(
     severity: 'INFO',
     source: 'EMS-CORE',
     code: 'SYS-READY',
-    messageEn: `AtlasEMS deterministic solver online | ${strategyLabelEn[strategy]} | ${seasonLabelEn[season]} | ${exportLabelEn[exportMode]}.`,
-    messageFr: `Solveur déterministe AtlasEMS actif | ${strategyLabelFr[strategy]} | ${seasonLabelFr[season]} | ${exportLabelFr[exportMode]}.`,
+    messageEn: `AtlasEMS deterministic solver ready | ${strategyLabelEn[strategy]} | ${seasonLabelEn[season]} | ${exportLabelEn[exportMode]}.`,
+    messageFr: `Solveur déterministe AtlasEMS prêt | ${strategyLabelFr[strategy]} | ${seasonLabelFr[season]} | ${exportLabelFr[exportMode]}.`,
   });
 
   const finalSocPct = site.bessCapacityKwh > 0 ? socPct : 0;
@@ -321,7 +323,7 @@ export function runSimulation(
   const selfConsumptionRatePct =
     cumPvAvailableKwh > 1e-6 ? Math.min(100, (pvLocallyConsumedKwh / cumPvAvailableKwh) * 100) : 0;
 
-  // Autoproduction / Self-Sufficiency Rate (%): share of served load NOT supplied by grid import
+  // Autoproduction / Load Self-Sufficiency Rate (%): share of served load NOT supplied by grid import
   const autoproductionRatePct =
     totalLoadServedKwh > 1e-6
       ? Math.max(0, Math.min(100, ((totalLoadServedKwh - totalGridImportKwh) / totalLoadServedKwh) * 100))
@@ -362,7 +364,7 @@ export function runSimulation(
     maxBalanceResidualKw,
     costBreakdown: {
       hcImportCostMad,
-      hpImportCostMad,
+      hplImportCostMad,
       hptImportCostMad,
       exportCreditMad,
     },

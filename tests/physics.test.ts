@@ -157,49 +157,51 @@ describe('BESS SoC Update, Efficiency & Bounds Model', () => {
   });
 });
 
-describe('Moroccan ONEE MT Tariff & Presets Validation', () => {
-  it('enforces exact 2026 ONEE MT TTC import rates and ANRE 04/26 export rates', () => {
-    expect(ONEE_MT_IMPORT_RATES_MAD_TTC.HC).toBe(0.7131);
-    expect(ONEE_MT_IMPORT_RATES_MAD_TTC.HP).toBe(0.9736);
-    expect(ONEE_MT_IMPORT_RATES_MAD_TTC.HPT).toBe(1.3645);
+describe('Moroccan ONEE MTG (22 kV) Tariff & Presets Validation', () => {
+  it('enforces official ONEE MTG TTC import rates, demand charge, and ANRE 04/26 export rates', () => {
+    expect(ONEE_MT_IMPORT_RATES_MAD_TTC.HC).toBe(0.7398);
+    expect(ONEE_MT_IMPORT_RATES_MAD_TTC.HPL).toBe(1.0101);
+    expect(ONEE_MT_IMPORT_RATES_MAD_TTC.HPT).toBe(1.4157);
+    expect(ONEE_MT_ANNUAL_FIXED_DEMAND_MAD_PER_KVA).toBe(512.62);
     expect(ANRE_LAW_82_21_EXPORT_RATES_MAD.HC).toBe(0.18);
-    expect(ANRE_LAW_82_21_EXPORT_RATES_MAD.HP).toBe(0.18);
+    expect(ANRE_LAW_82_21_EXPORT_RATES_MAD.HPL).toBe(0.18);
     expect(ANRE_LAW_82_21_EXPORT_RATES_MAD.HPT).toBe(0.21);
-    expect(getImportRateMadPerKwh('HPT')).toBe(1.3645);
+    expect(getImportRateMadPerKwh('HPT')).toBe(1.4157);
+    expect(getImportRateMadPerKwh('HPL')).toBe(1.0101);
     expect(getExportRateMadPerKwh('HPT', 'zero_export')).toBe(0);
     expect(getExportRateMadPerKwh('HPT', 'law_82_21')).toBe(0.21);
-    expect(getExportRateMadPerKwh('HP', 'law_82_21')).toBe(0.18);
+    expect(getExportRateMadPerKwh('HPL', 'law_82_21')).toBe(0.18);
   });
 
   it('maps winter and summer TOU periods accurately across all 96 steps', () => {
-    // Winter: HC 22:00-07:00, HP 07:00-17:00, HPT 17:00-22:00
+    // Winter (GMT): HC 22:00-07:00, HPL 07:00-17:00, HPT 17:00-22:00
     expect(getTariffPeriod(0, 'winter')).toBe('HC'); // 00:00
     expect(getTariffPeriod(27, 'winter')).toBe('HC'); // 06:45
-    expect(getTariffPeriod(28, 'winter')).toBe('HP'); // 07:00
-    expect(getTariffPeriod(67, 'winter')).toBe('HP'); // 16:45
+    expect(getTariffPeriod(28, 'winter')).toBe('HPL'); // 07:00
+    expect(getTariffPeriod(67, 'winter')).toBe('HPL'); // 16:45
     expect(getTariffPeriod(68, 'winter')).toBe('HPT'); // 17:00
     expect(getTariffPeriod(87, 'winter')).toBe('HPT'); // 21:45
     expect(getTariffPeriod(88, 'winter')).toBe('HC'); // 22:00
 
-    // Summer: HC 23:00-07:00, HP 07:00-18:00, HPT 18:00-23:00
+    // Summer (GMT): HC 23:00-07:00, HPL 07:00-18:00, HPT 18:00-23:00
     expect(getTariffPeriod(27, 'summer')).toBe('HC'); // 06:45
-    expect(getTariffPeriod(28, 'summer')).toBe('HP'); // 07:00
-    expect(getTariffPeriod(71, 'summer')).toBe('HP'); // 17:45
+    expect(getTariffPeriod(28, 'summer')).toBe('HPL'); // 07:00
+    expect(getTariffPeriod(71, 'summer')).toBe('HPL'); // 17:45
     expect(getTariffPeriod(72, 'summer')).toBe('HPT'); // 18:00
     expect(getTariffPeriod(91, 'summer')).toBe('HPT'); // 22:45
     expect(getTariffPeriod(92, 'summer')).toBe('HC'); // 23:00
   });
 
-  it('computes monthly overshoot penalty and stored energy delta valuation accurately', () => {
+  it('computes hypothetical monthly RDPS overshoot exposure and stored energy delta valuation accurately', () => {
     expect(computeMonthlyOvershootPenaltyMad(350, 350, 0.9)).toBe(0);
-    // 390 kW peak vs 350 kW subscribed -> 40 kW / 0.90 kVA * (494.09/12) * 1.5
+    // 390 kW peak vs 350 kW subscribed -> 40 kW / 0.90 kVA * (512.62/12) * 1.5
     const expectedPenalty = (40 / 0.9) * (ONEE_MT_ANNUAL_FIXED_DEMAND_MAD_PER_KVA / 12) * 1.5;
     expect(computeMonthlyOvershootPenaltyMad(390, 350, 0.9)).toBeCloseTo(expectedPenalty, 6);
 
-    // Stored energy valuation: +20% on 400 kWh = +80 kWh * 0.7131 MAD/kWh
+    // Stored energy valuation: +20% on 400 kWh = +80 kWh * 0.7398 MAD TTC/kWh
     const val = computeStoredEnergyValuationMad(50, 70, 400);
     expect(val.deltaStoredKwh).toBeCloseTo(80, 6);
-    expect(val.valuationMad).toBeCloseTo(80 * 0.7131, 6);
+    expect(val.valuationMad).toBeCloseTo(80 * 0.7398, 6);
   });
 
   it('provides complete 96-step industrial presets with strong midday PV surplus at step 46 on agadir_agro', () => {

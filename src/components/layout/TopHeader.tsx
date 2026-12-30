@@ -79,7 +79,14 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
                   : 'bg-[#DCFCE7] text-ok border-ok'
               }`}
             >
-              {isIslanded ? t.gridStatusIslanded : t.gridStatusOnline}
+              {isIslanded ? (
+                t.gridStatusIslanded
+              ) : (
+                <>
+                  <span className="sm:hidden">{t.gridStatusSimMobile}</span>
+                  <span className="hidden sm:inline">{t.gridStatusSimDesktop}</span>
+                </>
+              )}
             </span>
           </div>
 
