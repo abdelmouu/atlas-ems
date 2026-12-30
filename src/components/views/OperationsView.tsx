@@ -73,17 +73,25 @@ export const OperationsView: React.FC<OperationsViewProps> = ({ step, site, t })
           badgeText={isLoadShed ? t.badges.shedding : t.badges.normal}
           badgeTone={isLoadShed ? 'critical' : 'ok'}
         >
-          <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[11px] tabular-nums-mono text-text-secondary border-t border-border-subtle pt-1.5">
-            <span>
-              Dem: <strong className="text-text-primary">{step.loadDemandKw.toFixed(1)}</strong>
-            </span>
-            <span className={isLoadShed ? 'text-critical font-semibold' : ''}>
-              {t.kpi.loadShed}: {step.loadShedKw.toFixed(1)}
-            </span>
-            <span className="col-span-2">
-              {t.kpi.apparentPower}: {(step.loadServedKw / site.powerFactor).toFixed(0)} kVA (PF{' '}
-              {site.powerFactor.toFixed(2)})
-            </span>
+          <div className="space-y-0.5 sm:space-y-1 text-[10.5px] sm:text-[11px] tabular-nums-mono text-text-secondary border-t border-border-subtle pt-1.5">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-1">
+              <span className="flex items-center justify-between sm:inline whitespace-nowrap">
+                <span>Dem: </span>
+                <strong className="text-text-primary">{step.loadDemandKw.toFixed(1)} kW</strong>
+              </span>
+              <span
+                className={`flex items-center justify-between sm:inline whitespace-nowrap ${
+                  isLoadShed ? 'text-critical font-semibold' : ''
+                }`}
+              >
+                <span>{t.kpi.loadShed}: </span>
+                <span>{step.loadShedKw.toFixed(1)} kW</span>
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-1 whitespace-nowrap">
+              <span>{(step.loadServedKw / site.powerFactor).toFixed(0)} kVA</span>
+              <span>PF {site.powerFactor.toFixed(2)}</span>
+            </div>
           </div>
         </KpiTile>
 
@@ -96,17 +104,31 @@ export const OperationsView: React.FC<OperationsViewProps> = ({ step, site, t })
           badgeText={pvBadge}
           badgeTone={pvTone}
         >
-          <div className="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[11px] tabular-nums-mono text-text-secondary border-t border-border-subtle pt-1.5">
-            <span className={step.pvCurtailedKw > 0.1 ? 'text-curtailment font-semibold' : ''}>
-              {t.kpi.pvCurtailed}: {step.pvCurtailedKw.toFixed(1)}
-            </span>
-            <span>
-              {t.kpi.perfRatio}: <strong className="text-text-primary">{prDisplay}</strong>
-            </span>
-            <span>G: {step.effectiveIrradianceWm2.toFixed(0)} W/m2</span>
-            <span>
-              {t.kpi.cellTemp}: {step.cellTempC.toFixed(1)} C
-            </span>
+          <div className="space-y-0.5 sm:space-y-1 text-[10.5px] sm:text-[11px] tabular-nums-mono text-text-secondary border-t border-border-subtle pt-1.5">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-1">
+              <span
+                className={`flex items-center justify-between sm:inline whitespace-nowrap ${
+                  step.pvCurtailedKw > 0.1 ? 'text-curtailment font-semibold' : ''
+                }`}
+              >
+                <span>{t.kpi.pvCurtailed}: </span>
+                <span>{step.pvCurtailedKw.toFixed(1)} kW</span>
+              </span>
+              <span className="flex items-center justify-between sm:inline whitespace-nowrap">
+                <span>{t.kpi.perfRatio}: </span>
+                <strong className="text-text-primary">{prDisplay}</strong>
+              </span>
+            </div>
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-1">
+              <span className="flex items-center justify-between sm:inline whitespace-nowrap">
+                <span>G: </span>
+                <span>{step.effectiveIrradianceWm2.toFixed(0)} W/m²</span>
+              </span>
+              <span className="flex items-center justify-between sm:inline whitespace-nowrap">
+                <span>{t.kpi.cellTemp}: </span>
+                <span>{step.cellTempC.toFixed(1)} °C</span>
+              </span>
+            </div>
           </div>
         </KpiTile>
 
@@ -121,7 +143,7 @@ export const OperationsView: React.FC<OperationsViewProps> = ({ step, site, t })
         >
           <div className="space-y-1.5 border-t border-border-subtle pt-1.5">
             <SegmentedSocGauge socPct={step.socEndPct} socMinPct={site.socMinPct} />
-            <div className="flex items-center justify-between text-[11px] tabular-nums-mono text-text-secondary">
+            <div className="flex items-center justify-between text-[10.5px] sm:text-[11px] tabular-nums-mono text-text-secondary whitespace-nowrap">
               <span>
                 {t.kpi.efc}: <strong className="text-text-primary">{step.cumulativeEfc.toFixed(2)}</strong>
               </span>
@@ -133,6 +155,11 @@ export const OperationsView: React.FC<OperationsViewProps> = ({ step, site, t })
         {/* 4. ONEE MT Grid */}
         <KpiTile
           title={t.kpi.oneeGrid}
+          titleSuffix={
+            <span className="hidden sm:inline font-mono text-[10px] font-medium text-text-secondary">
+              (22 kV)
+            </span>
+          }
           accentColor={step.isIslanded || step.isOvershoot ? '#DC2626' : '#1D4ED8'}
           value={`${step.gridNetKw > 0.05 ? '+' : ''}${step.gridNetKw.toFixed(1)}`}
           unit="kW"
@@ -142,7 +169,7 @@ export const OperationsView: React.FC<OperationsViewProps> = ({ step, site, t })
           <div className="space-y-1.5 border-t border-border-subtle pt-1.5">
             {/* Subscribed threshold bar */}
             <div>
-              <div className="flex items-center justify-between text-[10px] tabular-nums-mono mb-0.5">
+              <div className="flex items-center justify-between text-[10px] tabular-nums-mono mb-0.5 whitespace-nowrap">
                 <span className="text-text-secondary">
                   {t.kpi.subscribedLimit}: {site.subscribedPowerKw} kW
                 </span>
@@ -168,7 +195,7 @@ export const OperationsView: React.FC<OperationsViewProps> = ({ step, site, t })
                 />
               </div>
             </div>
-            <div className="flex items-center justify-between text-[11px] tabular-nums-mono text-text-secondary">
+            <div className="flex items-center justify-between text-[10.5px] sm:text-[11px] tabular-nums-mono text-text-secondary whitespace-nowrap">
               <span>
                 {step.tariffPeriod}:{' '}
                 <strong className="text-text-primary">

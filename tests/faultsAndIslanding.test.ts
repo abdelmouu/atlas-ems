@@ -170,5 +170,40 @@ describe('Strict Fault Causality & Islanding Protection', () => {
       DEFAULT_SITE_CONFIG.socMinPct,
       3
     );
+
+    // Unserved energy must equal sum(loadShedKw * 0.25) and be > 0 during outage
+    const expectedUnservedKwh = res.steps.reduce((acc, s) => acc + s.loadShedKw * s.dtHours, 0);
+    expect(res.summary.totalLoadShedKwh).toBeGreaterThan(0);
+    expect(res.summary.totalLoadShedKwh).toBeCloseTo(expectedUnservedKwh, 6);
+  });
+
+  it('[SYS-READY] alarm messages contain localized human-readable labels with zero raw snake_case enum IDs', () => {
+    const forbiddenTokens = [
+      'peak_shaving',
+      'self_consumption',
+      'tariff_arbitrage',
+      'zero_export',
+      'law_82_21',
+    ];
+
+    for (const strategy of STRATEGIES) {
+      for (const exportMode of EXPORT_MODES) {
+        const res = runSimulation({
+          site: DEFAULT_SITE_CONFIG,
+          presetId: 'agadir_agro',
+          strategy,
+          season: 'winter',
+          exportMode,
+          faults: [],
+        });
+
+        const sysReady = res.alarms.find((a) => a.code === 'SYS-READY');
+        expect(sysReady).toBeDefined();
+        for (const token of forbiddenTokens) {
+          expect(sysReady!.messageEn).not.toContain(token);
+          expect(sysReady!.messageFr).not.toContain(token);
+        }
+      }
+    }
   });
 });

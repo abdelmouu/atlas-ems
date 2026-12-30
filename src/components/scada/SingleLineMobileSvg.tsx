@@ -307,7 +307,7 @@ export const SingleLineMobileSvg: React.FC<SingleLineMobileSvgProps> = ({
           {step.pvUsedKw.toFixed(1)} kW
         </text>
         <text x="94" y="352" textAnchor="middle" fill="#4B5663" fontSize="13" fontFamily="'IBM Plex Mono', monospace">
-          {step.effectiveIrradianceWm2.toFixed(0)} W/m2
+          {step.effectiveIrradianceWm2.toFixed(0)} W/m²
         </text>
         <text
           x="94"
@@ -317,7 +317,7 @@ export const SingleLineMobileSvg: React.FC<SingleLineMobileSvgProps> = ({
           fontSize="13"
           fontFamily="'IBM Plex Mono', monospace"
         >
-          Curt: {step.pvCurtailedKw.toFixed(0)} kW
+          Curt: {step.pvCurtailedKw.toFixed(1)} kW
         </text>
       </g>
 

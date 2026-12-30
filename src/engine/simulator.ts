@@ -261,6 +261,33 @@ export function runSimulation(
     };
   }
 
+  const strategyLabelEn: Record<SimulationInput['strategy'], string> = {
+    self_consumption: 'Self-Consumption',
+    peak_shaving: 'Peak Shaving',
+    tariff_arbitrage: 'Tariff Arbitrage',
+  };
+  const strategyLabelFr: Record<SimulationInput['strategy'], string> = {
+    self_consumption: 'Autoconsommation',
+    peak_shaving: 'Écrêtage de pointe',
+    tariff_arbitrage: 'Arbitrage tarifaire',
+  };
+  const seasonLabelEn: Record<SimulationInput['season'], string> = {
+    winter: 'Winter',
+    summer: 'Summer',
+  };
+  const seasonLabelFr: Record<SimulationInput['season'], string> = {
+    winter: 'Hiver',
+    summer: 'Été',
+  };
+  const exportLabelEn: Record<SimulationInput['exportMode'], string> = {
+    zero_export: 'Zero-Export',
+    law_82_21: 'Law 82-21',
+  };
+  const exportLabelFr: Record<SimulationInput['exportMode'], string> = {
+    zero_export: 'Zéro injection',
+    law_82_21: 'Loi 82-21',
+  };
+
   // Informational system boot entry so Alarms view always shows clean SCADA commissioning record
   alarms.unshift({
     id: 'sys-init-0',
@@ -269,8 +296,8 @@ export function runSimulation(
     severity: 'INFO',
     source: 'EMS-CORE',
     code: 'SYS-READY',
-    messageEn: `AtlasEMS deterministic solver online | Strategy: ${strategy} | Season: ${season} | Export: ${exportMode}.`,
-    messageFr: `Solveur deterministe AtlasEMS actif | Strategie : ${strategy} | Saison : ${season} | Injection : ${exportMode}.`,
+    messageEn: `AtlasEMS deterministic solver online | ${strategyLabelEn[strategy]} | ${seasonLabelEn[season]} | ${exportLabelEn[exportMode]}.`,
+    messageFr: `Solveur déterministe AtlasEMS actif | ${strategyLabelFr[strategy]} | ${seasonLabelFr[season]} | ${exportLabelFr[exportMode]}.`,
   });
 
   const finalSocPct = site.bessCapacityKwh > 0 ? socPct : 0;

@@ -1,8 +1,10 @@
 import React, { useMemo } from 'react';
+import { AlertTriangle } from 'lucide-react';
 import {
   Bar,
   BarChart,
   CartesianGrid,
+  LabelList,
   Legend,
   ResponsiveContainer,
   Tooltip,
@@ -24,6 +26,9 @@ interface LedgerRow {
   pvVal: string;
   emsVal: string;
   deltaVal: string;
+  gridAlert?: boolean;
+  pvAlert?: boolean;
+  emsAlert?: boolean;
   deltaTone?: 'ok' | 'critical' | 'neutral';
   highlight?: boolean;
   separateRow?: boolean;
@@ -36,16 +41,41 @@ function fmt(n: number, decimals = 1): string {
   });
 }
 
+function formatBarLabel(val: unknown): string {
+  const num = typeof val === 'number' ? val : Number(val);
+  if (!Number.isFinite(num) || num < 0.5) return '';
+  return Math.round(num).toLocaleString('en-US');
+}
+
 export const ComparisonView: React.FC<ComparisonViewProps> = ({ comparison, t }) => {
   const g = comparison.gridOnly.summary;
   const p = comparison.pvOnly.summary;
   const e = comparison.atlasEms.summary;
+  const activeStrategy = comparison.atlasEms.input.strategy;
+  const exportMode = comparison.atlasEms.input.exportMode;
+  const hasGridOutage = comparison.atlasEms.input.faults.some((f) => f.type === 'grid_outage');
+
+  const strategyLabel = t.strategies[activeStrategy];
+  const atlasHeaderLabel = `${t.comparison.atlasEms} (${strategyLabel})`;
 
   const rawSavingsMad = g.dailyEnergyCostMad - e.dailyEnergyCostMad;
   const adjSavingsMad = g.socAdjustedNetDailyCostMad - e.socAdjustedNetDailyCostMad;
   const peakReductionKw = g.peakGridImportKw - e.peakGridImportKw;
   const penaltySavingsMad =
     g.triggeredMonthlyOvershootPenaltyMad - e.triggeredMonthlyOvershootPenaltyMad;
+  const unservedDiffKwh = e.totalLoadShedKwh - g.totalLoadShedKwh;
+
+  const hasAnyUnserved =
+    hasGridOutage ||
+    g.totalLoadShedKwh > 0.05 ||
+    p.totalLoadShedKwh > 0.05 ||
+    e.totalLoadShedKwh > 0.05;
+
+  const showExportCreditBar =
+    exportMode !== 'zero_export' ||
+    g.costBreakdown.exportCreditMad > 0.01 ||
+    p.costBreakdown.exportCreditMad > 0.01 ||
+    e.costBreakdown.exportCreditMad > 0.01;
 
   const rows: LedgerRow[] = [
     {
@@ -84,6 +114,22 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({ comparison, t })
       deltaVal: `${adjSavingsMad >= 0 ? '-' : '+'}${fmt(Math.abs(adjSavingsMad), 2)} MAD (${g.socAdjustedNetDailyCostMad > 0 ? fmt((adjSavingsMad / g.socAdjustedNetDailyCostMad) * 100, 1) : '0.0'}%)`,
       deltaTone: adjSavingsMad >= 0 ? 'ok' : 'critical',
       highlight: true,
+    },
+    {
+      id: 'unserved-energy',
+      label: t.comparison.rows.unservedEnergy,
+      gridVal: `${fmt(g.totalLoadShedKwh, 1)} kWh`,
+      pvVal: `${fmt(p.totalLoadShedKwh, 1)} kWh`,
+      emsVal: `${fmt(e.totalLoadShedKwh, 1)} kWh`,
+      gridAlert: g.totalLoadShedKwh > 0.05,
+      pvAlert: p.totalLoadShedKwh > 0.05,
+      emsAlert: e.totalLoadShedKwh > 0.05,
+      deltaVal:
+        Math.abs(unservedDiffKwh) < 0.05
+          ? '0.0 kWh'
+          : `${unservedDiffKwh > 0 ? '+' : ''}${fmt(unservedDiffKwh, 1)} kWh`,
+      deltaTone:
+        unservedDiffKwh < -0.05 ? 'ok' : unservedDiffKwh > 0.05 ? 'critical' : 'neutral',
     },
     {
       id: 'peak-import',
@@ -173,18 +219,29 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({ comparison, t })
         exportCredit: Number(p.costBreakdown.exportCreditMad.toFixed(2)),
       },
       {
-        scenario: t.comparison.atlasEms,
+        scenario: atlasHeaderLabel,
         hc: Number(e.costBreakdown.hcImportCostMad.toFixed(2)),
         hp: Number(e.costBreakdown.hpImportCostMad.toFixed(2)),
         hpt: Number(e.costBreakdown.hptImportCostMad.toFixed(2)),
         exportCredit: Number(e.costBreakdown.exportCreditMad.toFixed(2)),
       },
     ],
-    [g, p, e, t]
+    [g, p, e, t, atlasHeaderLabel]
   );
 
   return (
     <div className="space-y-3">
+      {/* Outage fairness notice banner when Grid Outage or load shedding is present */}
+      {hasAnyUnserved && (
+        <div
+          role="alert"
+          className="bg-[#FEF9C3] border border-warning border-l-4 border-l-critical px-3 py-2 flex items-start gap-2 text-xs text-[#854D0E]"
+        >
+          <AlertTriangle className="w-4 h-4 text-critical shrink-0 mt-0.5" />
+          <p className="font-medium leading-snug">{t.comparison.outageBanner}</p>
+        </div>
+      )}
+
       {/* 3-Column Engineering Ledger */}
       <section className="bg-surface border border-border-subtle">
         <div className="px-3 py-2 bg-header-strip border-b border-border-subtle">
@@ -200,7 +257,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({ comparison, t })
                 <th className="py-2 px-3 font-semibold text-right">{t.comparison.gridOnly}</th>
                 <th className="py-2 px-3 font-semibold text-right">{t.comparison.pvOnly}</th>
                 <th className="py-2 px-3 font-semibold text-right bg-[#CCFBF1]/45 text-text-primary">
-                  {t.comparison.atlasEms}
+                  {atlasHeaderLabel}
                 </th>
                 <th className="py-2 px-3 font-semibold text-right">{t.comparison.deltaVsGrid}</th>
               </tr>
@@ -214,25 +271,42 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({ comparison, t })
                       ? 'text-critical font-semibold'
                       : 'text-text-secondary';
 
+                const isUnservedAlertRow =
+                  row.id === 'unserved-energy' && (row.gridAlert || row.pvAlert || row.emsAlert);
+
                 return (
                   <tr
                     key={row.id}
                     className={
                       row.separateRow
                         ? 'bg-[#FEF9C3]/55 border-t-2 border-b-2 border-border-strong'
-                        : row.highlight
-                          ? 'bg-surface font-semibold'
-                          : 'hover:bg-surface/60'
+                        : isUnservedAlertRow
+                          ? 'bg-[#FEE2E2]/45'
+                          : row.highlight
+                            ? 'bg-surface font-semibold'
+                            : 'hover:bg-surface/60'
                     }
                   >
                     <td className="py-2 px-3 text-text-primary font-medium">{row.label}</td>
-                    <td className="py-2 px-3 text-right tabular-nums-mono text-text-secondary">
+                    <td
+                      className={`py-2 px-3 text-right tabular-nums-mono ${
+                        row.gridAlert ? 'text-critical font-semibold' : 'text-text-secondary'
+                      }`}
+                    >
                       {row.gridVal}
                     </td>
-                    <td className="py-2 px-3 text-right tabular-nums-mono text-text-secondary">
+                    <td
+                      className={`py-2 px-3 text-right tabular-nums-mono ${
+                        row.pvAlert ? 'text-critical font-semibold' : 'text-text-secondary'
+                      }`}
+                    >
                       {row.pvVal}
                     </td>
-                    <td className="py-2 px-3 text-right tabular-nums-mono font-semibold text-text-primary bg-[#CCFBF1]/25">
+                    <td
+                      className={`py-2 px-3 text-right tabular-nums-mono font-semibold bg-[#CCFBF1]/25 ${
+                        row.emsAlert ? 'text-critical' : 'text-text-primary'
+                      }`}
+                    >
                       {row.emsVal}
                     </td>
                     <td className={`py-2 px-3 text-right tabular-nums-mono ${deltaColor}`}>
@@ -251,7 +325,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({ comparison, t })
         </div>
       </section>
 
-      {/* Recharts Grouped Bar Chart: Cost Breakdown across HC / HP / HPT / Export Credit */}
+      {/* Recharts Grouped Bar Chart: Cost Breakdown across HC / HP / HPT (/ Export Credit) */}
       <section className="bg-surface border border-border-subtle">
         <div className="px-3 py-2 bg-header-strip border-b border-border-subtle">
           <h3 className="text-xs sm:text-sm font-bold text-text-primary">
@@ -263,7 +337,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({ comparison, t })
         <div className="p-2 sm:p-3 bg-instrument">
           <div className="w-full h-[300px] sm:h-[340px]">
             <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={260}>
-              <BarChart data={barChartData} margin={{ top: 12, right: 16, left: 8, bottom: 8 }}>
+              <BarChart data={barChartData} margin={{ top: 24, right: 16, left: 8, bottom: 8 }}>
                 <CartesianGrid stroke="#EEF1F5" strokeDasharray="2 2" />
                 <XAxis
                   dataKey="scenario"
@@ -296,25 +370,71 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({ comparison, t })
                   name={t.comparison.chartSeries.hcCost}
                   fill="#1D4ED8"
                   isAnimationActive={false}
-                />
+                >
+                  <LabelList
+                    dataKey="hc"
+                    position="top"
+                    formatter={formatBarLabel}
+                    style={{
+                      fontSize: '10px',
+                      fill: '#14191F',
+                      fontFamily: "'IBM Plex Mono', monospace",
+                    }}
+                  />
+                </Bar>
                 <Bar
                   dataKey="hp"
                   name={t.comparison.chartSeries.hpCost}
                   fill="#D97706"
                   isAnimationActive={false}
-                />
+                >
+                  <LabelList
+                    dataKey="hp"
+                    position="top"
+                    formatter={formatBarLabel}
+                    style={{
+                      fontSize: '10px',
+                      fill: '#14191F',
+                      fontFamily: "'IBM Plex Mono', monospace",
+                    }}
+                  />
+                </Bar>
                 <Bar
                   dataKey="hpt"
                   name={t.comparison.chartSeries.hptCost}
                   fill="#DC2626"
                   isAnimationActive={false}
-                />
-                <Bar
-                  dataKey="exportCredit"
-                  name={t.comparison.chartSeries.exportCredit}
-                  fill="#15803D"
-                  isAnimationActive={false}
-                />
+                >
+                  <LabelList
+                    dataKey="hpt"
+                    position="top"
+                    formatter={formatBarLabel}
+                    style={{
+                      fontSize: '10px',
+                      fill: '#14191F',
+                      fontFamily: "'IBM Plex Mono', monospace",
+                    }}
+                  />
+                </Bar>
+                {showExportCreditBar && (
+                  <Bar
+                    dataKey="exportCredit"
+                    name={t.comparison.chartSeries.exportCredit}
+                    fill="#15803D"
+                    isAnimationActive={false}
+                  >
+                    <LabelList
+                      dataKey="exportCredit"
+                      position="top"
+                      formatter={formatBarLabel}
+                      style={{
+                        fontSize: '10px',
+                        fill: '#15803D',
+                        fontFamily: "'IBM Plex Mono', monospace",
+                      }}
+                    />
+                  </Bar>
+                )}
               </BarChart>
             </ResponsiveContainer>
           </div>

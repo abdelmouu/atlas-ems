@@ -72,7 +72,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             </span>
 
             <span
-              className={`tabular-nums-mono text-[10px] font-semibold px-2 py-0.5 border uppercase tracking-wide shrink-0 ${
+              className={`tabular-nums-mono text-[10px] font-semibold px-2 py-0.5 border tracking-wide shrink-0 ${
                 isIslanded
                   ? 'bg-[#FEE2E2] text-critical border-critical'
                   : 'bg-[#DCFCE7] text-ok border-ok'

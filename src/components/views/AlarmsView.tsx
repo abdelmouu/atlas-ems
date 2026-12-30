@@ -1,10 +1,12 @@
 import React, { useMemo, useState } from 'react';
-import { Check, CheckCheck } from 'lucide-react';
+import { Check, CheckCheck, Clock } from 'lucide-react';
 import { AlarmEntry, AlarmSeverity } from '../../engine/types';
 import { Language, Translations } from '../../i18n/translations';
 
 interface AlarmsViewProps {
   alarms: readonly AlarmEntry[];
+  currentStepIndex: number;
+  currentTimeLabel: string;
   ackedIds: ReadonlySet<string>;
   onAckAlarm: (id: string) => void;
   onAckAll: () => void;
@@ -20,8 +22,16 @@ const SEVERITY_STYLES: Record<AlarmSeverity, string> = {
   INFO: 'bg-[#DBEAFE] text-info border-info',
 };
 
+const PROJECTED_SEVERITY_STYLES: Record<AlarmSeverity, string> = {
+  CRITICAL: 'bg-canvas text-text-secondary border-dashed border-critical/60',
+  WARNING: 'bg-canvas text-text-secondary border-dashed border-warning/70',
+  INFO: 'bg-canvas text-text-secondary border-dashed border-border-strong',
+};
+
 export const AlarmsView: React.FC<AlarmsViewProps> = ({
   alarms,
+  currentStepIndex,
+  currentTimeLabel,
   ackedIds,
   onAckAlarm,
   onAckAll,
@@ -29,26 +39,45 @@ export const AlarmsView: React.FC<AlarmsViewProps> = ({
   t,
 }) => {
   const [filter, setFilter] = useState<FilterOption>('ALL');
+  const [showProjected, setShowProjected] = useState<boolean>(false);
+
+  const { activeAlarms, projectedCount } = useMemo(() => {
+    const active: AlarmEntry[] = [];
+    let projected = 0;
+    for (const a of alarms) {
+      if (a.stepIndex <= currentStepIndex) {
+        active.push(a);
+      } else {
+        projected++;
+      }
+    }
+    return { activeAlarms: active, projectedCount: projected };
+  }, [alarms, currentStepIndex]);
+
+  const visiblePool = useMemo(
+    () => (showProjected ? alarms : activeAlarms),
+    [showProjected, alarms, activeAlarms]
+  );
 
   const counts = useMemo(() => {
     let critical = 0;
     let warning = 0;
     let info = 0;
-    let unacked = 0;
-    for (const a of alarms) {
+    for (const a of visiblePool) {
       if (a.severity === 'CRITICAL') critical++;
       else if (a.severity === 'WARNING') warning++;
       else info++;
-      if (!ackedIds.has(a.id)) unacked++;
     }
-    return { critical, warning, info, unacked, total: alarms.length };
-  }, [alarms, ackedIds]);
+    // Unacknowledged ALWAYS counts strictly causal active alarms (stepIndex <= currentStepIndex)
+    const unacked = activeAlarms.filter((a) => !ackedIds.has(a.id)).length;
+    return { critical, warning, info, unacked, total: visiblePool.length };
+  }, [visiblePool, activeAlarms, ackedIds]);
 
   const filteredAlarms = useMemo(() => {
     const list =
-      filter === 'ALL' ? [...alarms] : alarms.filter((a) => a.severity === filter);
+      filter === 'ALL' ? [...visiblePool] : visiblePool.filter((a) => a.severity === filter);
     return list.sort((a, b) => b.stepIndex - a.stepIndex);
-  }, [alarms, filter]);
+  }, [visiblePool, filter]);
 
   const filterButtons: Array<{ id: FilterOption; label: string; count: number }> = [
     { id: 'ALL', label: t.alarms.filterAll, count: counts.total },
@@ -65,7 +94,7 @@ export const AlarmsView: React.FC<AlarmsViewProps> = ({
           <p className="text-[11px] text-text-secondary">{t.alarms.subtitle}</p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="tabular-nums-mono text-[11px] font-semibold text-text-primary bg-instrument border border-border-strong px-2 py-1">
             {t.alarms.unacknowledgedCount}:{' '}
             <span className={counts.unacked > 0 ? 'text-critical' : 'text-ok'}>
@@ -84,22 +113,46 @@ export const AlarmsView: React.FC<AlarmsViewProps> = ({
         </div>
       </div>
 
-      {/* Severity Filter Pills */}
-      <div className="px-3 py-2 border-b border-border-subtle bg-surface flex flex-wrap items-center gap-1.5">
-        {filterButtons.map((btn) => (
-          <button
-            key={btn.id}
-            type="button"
-            onClick={() => setFilter(btn.id)}
-            className={`px-2.5 py-1 text-[11px] font-semibold border tabular-nums-mono ${
-              filter === btn.id
-                ? 'bg-text-primary text-instrument border-text-primary'
-                : 'bg-instrument text-text-secondary border-border-subtle hover:border-border-strong'
-            }`}
-          >
-            {btn.label} ({btn.count})
-          </button>
-        ))}
+      {/* Severity Filter Pills + Causal Projected Toggle */}
+      <div className="px-3 py-2 border-b border-border-subtle bg-surface flex flex-wrap items-center justify-between gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {filterButtons.map((btn) => (
+            <button
+              key={btn.id}
+              type="button"
+              onClick={() => setFilter(btn.id)}
+              className={`px-2.5 py-1 text-[11px] font-semibold border tabular-nums-mono ${
+                filter === btn.id
+                  ? 'bg-text-primary text-instrument border-text-primary'
+                  : 'bg-instrument text-text-secondary border-border-subtle hover:border-border-strong'
+              }`}
+            >
+              {btn.label} ({btn.count})
+            </button>
+          ))}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setShowProjected((prev) => !prev)}
+          aria-pressed={showProjected}
+          data-toggle-projected="true"
+          className={`px-2.5 py-1 text-[11px] font-semibold border tabular-nums-mono inline-flex items-center gap-1.5 ${
+            showProjected
+              ? 'bg-header-strip text-text-primary border-dashed border-border-strong'
+              : 'bg-instrument text-text-secondary border-border-subtle hover:border-border-strong'
+          }`}
+        >
+          <Clock className="w-3 h-3" />
+          <span>
+            {t.alarms.showProjected} (&gt; {currentTimeLabel})
+          </span>
+          {projectedCount > 0 && (
+            <span className="px-1 py-0.5 text-[10px] leading-none bg-canvas border border-border-subtle text-text-primary">
+              {projectedCount}
+            </span>
+          )}
+        </button>
       </div>
 
       {/* SCADA Event Ledger Table */}
@@ -119,20 +172,32 @@ export const AlarmsView: React.FC<AlarmsViewProps> = ({
             </thead>
             <tbody className="divide-y divide-border-subtle">
               {filteredAlarms.map((alarm) => {
+                const isProjected = alarm.stepIndex > currentStepIndex;
                 const isAcked = ackedIds.has(alarm.id);
                 const msg = lang === 'fr' ? alarm.messageFr : alarm.messageEn;
 
                 return (
                   <tr
                     key={alarm.id}
-                    className={isAcked ? 'bg-instrument text-text-secondary' : 'bg-surface/70'}
+                    data-projected={isProjected ? 'true' : 'false'}
+                    className={
+                      isProjected
+                        ? 'bg-canvas/65 text-text-secondary border-y border-dashed border-border-strong'
+                        : isAcked
+                          ? 'bg-instrument text-text-secondary'
+                          : 'bg-surface/70'
+                    }
                   >
                     <td className="py-2 px-3 tabular-nums-mono font-semibold whitespace-nowrap text-text-primary">
                       {alarm.timeLabel}
                     </td>
                     <td className="py-2 px-3 whitespace-nowrap">
                       <span
-                        className={`tabular-nums-mono text-[10px] font-semibold px-1.5 py-0.5 border ${SEVERITY_STYLES[alarm.severity]}`}
+                        className={`tabular-nums-mono text-[10px] font-semibold px-1.5 py-0.5 border ${
+                          isProjected
+                            ? PROJECTED_SEVERITY_STYLES[alarm.severity]
+                            : SEVERITY_STYLES[alarm.severity]
+                        }`}
                       >
                         {alarm.severity}
                       </span>
@@ -140,14 +205,18 @@ export const AlarmsView: React.FC<AlarmsViewProps> = ({
                     <td className="py-2 px-3 tabular-nums-mono whitespace-nowrap text-text-secondary">
                       {alarm.source}
                     </td>
-                    <td className="py-2 px-3 text-text-primary">
+                    <td className={`py-2 px-3 ${isProjected ? 'text-text-secondary' : 'text-text-primary'}`}>
                       <span className="tabular-nums-mono text-[10px] text-text-secondary mr-1.5">
                         [{alarm.code}]
                       </span>
                       <span>{msg}</span>
                     </td>
                     <td className="py-2 px-3 text-right whitespace-nowrap">
-                      {isAcked ? (
+                      {isProjected ? (
+                        <span className="inline-flex items-center tabular-nums-mono text-[10px] font-semibold text-text-secondary px-2 py-0.5 border border-dashed border-border-strong bg-surface">
+                          {t.alarms.projectedBadge}
+                        </span>
+                      ) : isAcked ? (
                         <span className="inline-flex items-center gap-1 tabular-nums-mono text-[10px] font-semibold text-ok px-2 py-0.5 border border-border-subtle bg-instrument">
                           <Check className="w-3 h-3" />
                           {t.alarms.acked}

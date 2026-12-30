@@ -81,11 +81,12 @@ export const SecondaryTelemetryChart: React.FC<SecondaryTelemetryChartProps> = (
               <YAxis
                 yAxisId="temp"
                 orientation="right"
-                domain={[0, 75]}
-                unit=" C"
+                domain={[0, 80]}
+                ticks={[0, 20, 40, 60, 80]}
+                tickFormatter={(v: number) => `${v} °C`}
                 tick={{ fontSize: 11, fill: '#D97706', fontFamily: "'IBM Plex Mono', monospace" }}
                 stroke="#D97706"
-                width={54}
+                width={58}
               />
               <Tooltip
                 contentStyle={{

@@ -104,15 +104,15 @@ export const PowerProfileChart: React.FC<PowerProfileChartProps> = ({
         </div>
         <div className="flex items-center gap-3 text-[11px] tabular-nums-mono">
           <span className="inline-flex items-center gap-1">
-            <span className="w-2.5 h-2.5 border border-border-strong bg-[#DBEAFE]" />
+            <span className="w-2.5 h-2.5 border border-[#1D4ED8]/70 bg-[#BFDBFE]" />
             HC
           </span>
           <span className="inline-flex items-center gap-1">
-            <span className="w-2.5 h-2.5 border border-border-strong bg-[#FEF3C7]" />
+            <span className="w-2.5 h-2.5 border border-[#D97706]/70 bg-[#FDE68A]" />
             HP
           </span>
           <span className="inline-flex items-center gap-1">
-            <span className="w-2.5 h-2.5 border border-border-strong bg-[#FEE2E2]" />
+            <span className="w-2.5 h-2.5 border border-[#DC2626]/70 bg-[#FECACA]" />
             HPT
           </span>
         </div>
@@ -171,6 +171,18 @@ export const PowerProfileChart: React.FC<PowerProfileChartProps> = ({
                   fill={band.fill}
                   fillOpacity={band.opacity}
                   ifOverflow="extendDomain"
+                  label={
+                    idx < 3 || season === 'winter'
+                      ? {
+                          value: band.label,
+                          position: 'insideTop',
+                          fill: '#4B5663',
+                          fontSize: 10,
+                          fontWeight: 600,
+                          fontFamily: "'IBM Plex Mono', monospace",
+                        }
+                      : undefined
+                  }
                 />
               ))}
 

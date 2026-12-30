@@ -160,6 +160,7 @@ export interface Translations {
   comparison: {
     title: string;
     subtitle: string;
+    outageBanner: string;
     metricColumn: string;
     gridOnly: string;
     pvOnly: string;
@@ -172,6 +173,7 @@ export interface Translations {
       finalSoc: string;
       storedEnergyValuation: string;
       socAdjustedCost: string;
+      unservedEnergy: string;
       peakGridImport: string;
       monthlyOvershootPenalty: string;
       selfConsumption: string;
@@ -196,6 +198,8 @@ export interface Translations {
     filterCritical: string;
     filterWarning: string;
     filterInfo: string;
+    showProjected: string;
+    projectedBadge: string;
     ack: string;
     acked: string;
     ackAll: string;
@@ -339,15 +343,15 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       factoryLoad: 'Factory Load',
       loadServed: 'Served',
       loadShed: 'Shed',
-      solarPv: 'Solar PV Generation',
-      pvCurtailed: 'Curtailed',
+      solarPv: 'Solar PV',
+      pvCurtailed: 'Curt',
       perfRatio: 'PR',
       cellTemp: 'Tcell',
       irradiance: 'Irradiance',
       bess: 'BESS Storage',
       soc: 'SoC',
       efc: 'EFC',
-      oneeGrid: 'ONEE MT Grid (22 kV)',
+      oneeGrid: 'ONEE MT',
       subscribedLimit: 'Subscribed',
       overshoot: 'OVERSHOOT',
       tariffRate: 'Rate',
@@ -380,7 +384,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         gridNet: 'Grid Net (+Imp/-Exp)',
         subscribedLimit: 'Subscribed Limit',
         soc: 'BESS SoC (%)',
-        cellTemp: 'PV Cell Temp (C)',
+        cellTemp: 'PV Cell Temp (°C)',
       },
       tariffBands: {
         HC: 'HC Off-Peak',
@@ -392,10 +396,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     comparison: {
       title: '3-Scenario Real Physics Comparison & ROI Ledger',
       subtitle: 'All three scenarios execute the exact 96-step physics engine under current site, season, export mode, and active faults.',
+      outageBanner:
+        'Grid outage active: daily cost figures are not directly comparable at equal reliability due to unserved plant load.',
       metricColumn: 'Engineering & Economic Metric',
       gridOnly: 'Grid Only (Baseline)',
       pvOnly: 'PV Only (No BESS)',
-      atlasEms: 'AtlasEMS (PV + BESS)',
+      atlasEms: 'AtlasEMS',
       deltaVsGrid: 'Delta vs Grid',
       chartTitle: 'Daily Energy Cost Breakdown by ONEE Tariff Period (MAD TTC)',
       chartSubtitle: 'Import energy cost across HC, HP, HPT and Law 82-21 surplus export credit.',
@@ -404,6 +410,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         finalSoc: 'End-of-Day BESS SoC (%)',
         storedEnergyValuation: 'Stored Energy Delta Valuation at HC (MAD)',
         socAdjustedCost: 'SoC-Adjusted Net Daily Cost (MAD TTC)',
+        unservedEnergy: 'Unserved Energy / Load Shed (kWh)',
         peakGridImport: 'Peak 15-min Grid Import (kW)',
         monthlyOvershootPenalty: 'Triggered Monthly Overshoot Penalty (MAD/month)',
         selfConsumption: 'PV Self-Consumption Rate (%)',
@@ -430,6 +437,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       filterCritical: 'CRITICAL',
       filterWarning: 'WARNING',
       filterInfo: 'INFO',
+      showProjected: 'Show Projected',
+      projectedBadge: 'PROJECTED',
       ack: 'ACK',
       acked: 'ACKED',
       ackAll: 'Acknowledge All',
@@ -450,8 +459,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       sections: {
         pvTitle: '1. PV Thermal & Inverter Model',
         pvBody: [
-          'Cell temperature (NOCT = 45 C): T_cell(t) = T_amb(t) + ((45 - 20) / 800) * G(t).',
-          'Temperature coefficient: tempCoeff = -0.0035 / C relative to T_ref = 25 C; systemDerate = 0.86 (cabling, mismatch, soiling, inverter efficiency), yielding 78% - 83% clear-sky daily PR.',
+          'Cell temperature (NOCT = 45 °C): T_cell(t) = T_amb(t) + ((45 - 20) / 800) * G(t).',
+          'Temperature coefficient: tempCoeff = -0.0035 / °C relative to T_ref = 25 °C; systemDerate = 0.86 (cabling, mismatch, soiling, inverter efficiency), yielding 78% - 83% clear-sky daily PR.',
           'Available AC power: P_pv_avail(t) = min(max(0, P_dc_nom * (G(t)/1000) * (1 - 0.0035*(T_cell - 25)) * 0.86 * stringMult), P_inv_nom * invDerateMult).',
         ],
         bessTitle: '2. BESS State of Charge & Aging Model',
@@ -521,8 +530,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     },
     strategies: {
       self_consumption: 'Autoconsommation',
-      peak_shaving: 'Ecretage Pointe',
-      tariff_arbitrage: 'Arbitrage Tarifaire',
+      peak_shaving: 'Écrêtage de pointe',
+      tariff_arbitrage: 'Arbitrage tarifaire',
     },
     strategiesDesc: {
       self_consumption: 'PV vers charge en priorite, stockage surplus BESS, decharge en deficit.',
@@ -536,12 +545,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     },
     seasons: {
       winter: 'Hiver (Oct-Mar)',
-      summer: 'Ete (Avr-Sep)',
+      summer: 'Été (Avr-Sep)',
       winterWindow: 'HC 22h-07h | HP 07h-17h | HPT 17h-22h',
       summerWindow: 'HC 23h-07h | HP 07h-18h | HPT 18h-23h',
     },
     exportModes: {
-      zero_export: 'Zero-Injection',
+      zero_export: 'Zéro injection',
       law_82_21: 'Loi 82-21 (Plafond 20%)',
       zeroExportHint: 'Injection strictement nulle (pGridExport = 0 kW a chaque pas).',
       law8221Hint: 'Rachat excedent ANRE 04/26 : 0.18 MAD (HC/HP), 0.21 MAD (HPT), plafond 20% jour.',
@@ -593,8 +602,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     kpi: {
       factoryLoad: 'Charge Usine',
       loadServed: 'Desservie',
-      loadShed: 'Delestee',
-      solarPv: 'Production Solaire PV',
+      loadShed: 'Delest.',
+      solarPv: 'PV Solaire',
       pvCurtailed: 'Ecrete',
       perfRatio: 'PR',
       cellTemp: 'Tcell',
@@ -602,7 +611,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       bess: 'Stockage BESS',
       soc: 'SoC',
       efc: 'EFC',
-      oneeGrid: 'Reseau ONEE MT (22 kV)',
+      oneeGrid: 'ONEE MT',
       subscribedLimit: 'Souscrite',
       overshoot: 'DEPASSEMENT',
       tariffRate: 'Tarif',
@@ -635,7 +644,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         gridNet: 'Reseau Net (+Sout/-Inj)',
         subscribedLimit: 'Puissance Souscrite',
         soc: 'SoC BESS (%)',
-        cellTemp: 'Temp Cellule PV (C)',
+        cellTemp: 'Temp Cellule PV (°C)',
       },
       tariffBands: {
         HC: 'HC Heures Creuses',
@@ -647,10 +656,12 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     comparison: {
       title: 'Comparaison Physique 3 Scenarios & Bilan Economique',
       subtitle: 'Les trois scenarios executent le solveur physique complet sur 96 pas avec les memes parametres, saison, injection et defauts.',
+      outageBanner:
+        'Coupure réseau active : les coûts journaliers ne sont pas directement comparables à fiabilité égale en raison de la charge usine délestée.',
       metricColumn: 'Indicateur Technique & Economique',
       gridOnly: 'Reseau Seul (Reference)',
       pvOnly: 'PV Seul (Sans BESS)',
-      atlasEms: 'AtlasEMS (PV + BESS)',
+      atlasEms: 'AtlasEMS',
       deltaVsGrid: 'Ecart vs Reseau',
       chartTitle: 'Decomposition du Cout Journalier par Poste ONEE (MAD TTC)',
       chartSubtitle: 'Cout soutirage HC, HP, HPT et credit injection excedent Loi 82-21.',
@@ -659,6 +670,7 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         finalSoc: 'SoC BESS Fin de Journee (%)',
         storedEnergyValuation: 'Valorisation Delta Energie Stockee au tarif HC (MAD)',
         socAdjustedCost: 'Cout Net Journalier Ajuste SoC (MAD TTC)',
+        unservedEnergy: 'Énergie non desservie / Délestage (kWh)',
         peakGridImport: 'Pointe Soutirage Reseau 15 min (kW)',
         monthlyOvershootPenalty: 'Penalite Mensuelle Depassement Declenchee (MAD/mois)',
         selfConsumption: 'Taux Autoconsommation PV (%)',
@@ -685,6 +697,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       filterCritical: 'CRITIQUE',
       filterWarning: 'ALERTE',
       filterInfo: 'INFO',
+      showProjected: 'Afficher prévus',
+      projectedBadge: 'PRÉVU',
       ack: 'ACQ',
       acked: 'ACQUITTE',
       ackAll: 'Tout Acquitter',
@@ -705,8 +719,8 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       sections: {
         pvTitle: '1. Modele Thermique PV & Onduleur',
         pvBody: [
-          'Temperature cellule (NOCT = 45 C) : T_cell(t) = T_amb(t) + ((45 - 20) / 800) * G(t).',
-          'Coefficient thermique : -0.0035 / C (ref 25 C) ; systemDerate = 0.86 (cablage, mismatch, encrassement, rendement onduleur), donnant un PR ciel clair de 78% - 83%.',
+          'Temperature cellule (NOCT = 45 °C) : T_cell(t) = T_amb(t) + ((45 - 20) / 800) * G(t).',
+          'Coefficient thermique : -0.0035 / °C (ref 25 °C) ; systemDerate = 0.86 (cablage, mismatch, encrassement, rendement onduleur), donnant un PR ciel clair de 78% - 83%.',
           'Puissance AC disponible : P_pv_avail(t) = min(max(0, P_dc_nom * (G(t)/1000) * (1 - 0.0035*(T_cell - 25)) * 0.86 * stringMult), P_inv_nom * invDerateMult).',
         ],
         bessTitle: '2. Modele Etat de Charge BESS & Cyclage',

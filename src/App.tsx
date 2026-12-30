@@ -129,12 +129,23 @@ export default function App() {
   }, []);
 
   const handleAckAll = useCallback(() => {
-    setAckedAlarmIds(new Set(activeSimulation.alarms.map((a) => a.id)));
-  }, [activeSimulation.alarms]);
+    setAckedAlarmIds((prev) => {
+      const next = new Set(prev);
+      for (const a of activeSimulation.alarms) {
+        if (a.stepIndex <= currentStepIndex) {
+          next.add(a.id);
+        }
+      }
+      return next;
+    });
+  }, [activeSimulation.alarms, currentStepIndex]);
 
   const unackedAlarmCount = useMemo(
-    () => activeSimulation.alarms.filter((a) => !ackedAlarmIds.has(a.id)).length,
-    [activeSimulation.alarms, ackedAlarmIds]
+    () =>
+      activeSimulation.alarms.filter(
+        (a) => a.stepIndex <= currentStepIndex && !ackedAlarmIds.has(a.id)
+      ).length,
+    [activeSimulation.alarms, currentStepIndex, ackedAlarmIds]
   );
 
   const hasCriticalFault = useMemo(
@@ -195,6 +206,8 @@ export default function App() {
         {activeTab === 'alarms' && (
           <AlarmsView
             alarms={activeSimulation.alarms}
+            currentStepIndex={currentStepIndex}
+            currentTimeLabel={currentStep.timeLabel}
             ackedIds={ackedAlarmIds}
             onAckAlarm={handleAckAlarm}
             onAckAll={handleAckAll}

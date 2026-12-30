@@ -32,6 +32,7 @@ atlas-ems/
 │       ├── desktop_02_curves.png
 │       ├── desktop_03_comparison.png
 │       ├── desktop_04_alarms.png
+│       ├── desktop_04_alarms_projected.png
 │       ├── desktop_drawer_faults.png
 │       ├── desktop_specs_modal.png
 │       ├── mobile_01_operations.png
@@ -95,15 +96,15 @@ Exit code: 0 (0 errors, strict: true)
 ```text
  RUN  v2.1.9 /home/antigravity/abdelmouu/atlas-ems
 
- ✓ tests/physics.test.ts (12 tests) 15ms
- ✓ tests/faultsAndIslanding.test.ts (5 tests) 176ms
- ✓ tests/tariffsAndComparison.test.ts (4 tests) 37ms
- ✓ tests/emsStrategies.test.ts (5 tests) 1685ms
-   ✓ EMS Strategies, Power Conservation & Boot Requirements > enforces |balanceResidual| < 1e-6 kW, mutual exclusivity, and SoC [15%, 95%] across ALL combinations 1664ms
+ ✓ tests/physics.test.ts (12 tests) 20ms
+ ✓ tests/faultsAndIslanding.test.ts (6 tests) 209ms
+ ✓ tests/tariffsAndComparison.test.ts (4 tests) 41ms
+ ✓ tests/emsStrategies.test.ts (5 tests) 1914ms
+   ✓ EMS Strategies, Power Conservation & Boot Requirements > enforces |balanceResidual| < 1e-6 kW, mutual exclusivity, and SoC [15%, 95%] across ALL combinations 1875ms
 
  Test Files  4 passed (4)
-      Tests  26 passed (26)
-   Duration  2.51s
+      Tests  27 passed (27)
+   Duration  3.15s
 ```
 
 ### Production Build (`npm run build`)
@@ -111,12 +112,12 @@ Exit code: 0 (0 errors, strict: true)
 vite v6.4.6 building for production...
 ✓ 2019 modules transformed.
 dist/index.html                            1.11 kB | gzip:   0.55 kB
-dist/assets/index-B6xyY1Q4.css            17.60 kB | gzip:   4.48 kB
-dist/assets/icons-vendor-DNU7S6Dl.js       5.65 kB | gzip:   1.46 kB
-dist/assets/index-C6XS03ta.js            114.88 kB | gzip:  29.25 kB
+dist/assets/index-BE_OW_ru.css            18.98 kB | gzip:   4.63 kB
+dist/assets/icons-vendor-BOHtMBIm.js       6.33 kB | gzip:   1.60 kB
+dist/assets/index-DkKNnrQJ.js            121.22 kB | gzip:  30.68 kB
 dist/assets/react-vendor-Bem4BJOx.js     143.03 kB | gzip:  45.82 kB
-dist/assets/recharts-vendor-wpP0Vjoh.js  429.85 kB | gzip: 115.29 kB
-✓ built in 6.98s
+dist/assets/recharts-vendor-DGJqw-67.js  429.86 kB | gzip: 115.30 kB
+✓ built in 8.19s
 ```
 
 ### Grep Compliance Audit
@@ -138,7 +139,7 @@ dist/assets/recharts-vendor-wpP0Vjoh.js  429.85 kB | gzip: 115.29 kB
   - `cold_storage`: **78.50%** (within locked `[78%, 83%]` range)
 - **Boot Step 46 (`11:30`, `agadir_agro`, `peak_shaving`, `winter`, `zero_export`):**
   - Factory Load: `212.0 kW` (`NORMAL`)
-  - Solar PV Used: `368.0 kW` (`GEN`, `G = 956 W/m2`, `Tcell = 55.0 C`, `PR = 79.0%`)
+  - Solar PV Used: `368.0 kW` (`GEN`, `G = 956 W/m²`, `Tcell = 55.0 °C`, `PR = 79.0%`)
   - BESS Net Power: **`-156.0 kW`** (`CHARGE` badge active, NOT IDLE, `SoC = 89.5%`, `EFC = 0.20`)
   - ONEE MT Grid: `0.0 kW` (`IDLE`)
 - **Strict Fault Causality:** Verified bit-identical `steps[0..t-1]` across all 4 fault types (`cloud_transient`, `pv_string_fault`, `inverter_derating`, `grid_outage`), all 3 strategies, and both export modes (`zero_export`, `law_82_21`).
@@ -155,7 +156,7 @@ dist/assets/recharts-vendor-wpP0Vjoh.js  429.85 kB | gzip: 115.29 kB
 | AtlasEMS: Peak Shaving (Default) | 4,122.31 | 76.6% | +75.74 | 4,046.57 | -2,010.45 (-33.2%) | **350.0** | **0.00** | 90.4% | 33.1% | 220.7 | 0.32 | 1,273.7 |
 | AtlasEMS: Tariff Arbitrage | 3,893.79 | 45.0% | -14.26 | **3,908.06** | **-2,148.97 (-35.5%)** | 382.0 | 2,195.96 | 90.4% | 34.9% | 220.7 | 0.77 | 1,343.3 |
 
-*Note: Triggered Monthly Overshoot Penalty is strictly separated from the 24-hour Daily Energy Bill.*
+*Note: Triggered Monthly Overshoot Penalty is strictly separated from the 24-hour Daily Energy Bill. During Grid Outage, Unserved Energy / Load Shed (kWh) and an explicit reliability fairness banner are displayed above the ledger.*
 
 ---
 
@@ -165,17 +166,18 @@ Verified against live production build (`vite preview --host 127.0.0.1 --port 41
 - **Console errors:** `0`
 - **Recharts warnings:** `0`
 - **Uncaught page errors:** `0`
-- **Horizontal overflow:** `0 px` on both Desktop (`1440x900`) and Mobile (`390x844`)
-- **Verified interactions:** Boot active playback at `11:30` (`CHARGE`), instant `EN | FR` switch preserving simulation step without reset, all 4 tabs rendering non-collapsed charts/SVGs, Controls/Faults drawer injecting `Grid Outage` (`CB-01 OPEN`, `ISLANDED`, `ALM-GRID-LOSS`, `ALM-LOAD-SHED-PCS`, `ALM-LOAD-SHED-SOC`), and `SpecsModal` displaying equations and author footer.
+- **Horizontal overflow:** `0 px` on both Desktop (`1440x900`) and Mobile (`390x844`), `0` truncated mobile KPI headers, `0` mobile KPI card text overflows
+- **Verified interactions:** Boot active playback at `11:30` (`CHARGE`), SI `22 kV` / `°C` / `W/m²` / `±200 kW` / `≤ 350 kW` formatting, instant `EN | FR` switch preserving simulation step without reset, all 4 tabs rendering non-collapsed charts/SVGs, causal alarm log displaying strictly `1` active unacknowledged alarm at `11:30` on `Grid Outage` injection (`Show Projected (> 11:30)` toggle revealing muted dashed `PROJECTED` rows without inflating unacknowledged badge), outage fairness banner + `Unserved Energy / Load Shed (kWh)` row on Comparison view, and `SpecsModal` displaying equations and author footer.
 
 ### Saved Screenshots
 - `docs/screenshots/desktop_01_operations.png` (1440x900, View 01 Operations + IEC 60617 Desktop Single-Line Diagram)
-- `docs/screenshots/desktop_02_curves.png` (1440x900, View 02 24h Power Dispatch + SoC/Thermal Charts)
-- `docs/screenshots/desktop_03_comparison.png` (1440x900, View 03 3-Scenario Comparison Ledger + Grouped Cost Bar Chart)
-- `docs/screenshots/desktop_04_alarms.png` (1440x900, View 04 SCADA Alarm Log with live CRITICAL islanding/shedding alarms)
-- `docs/screenshots/desktop_drawer_faults.png` (1440x900, Collapsible Control & Fault Injection Drawer with 6px hardware LEDs)
+- `docs/screenshots/desktop_02_curves.png` (1440x900, View 02 24h Power Dispatch with interior HC/HP/HPT band labels + SoC/0-80 °C Thermal Charts)
+- `docs/screenshots/desktop_03_comparison.png` (1440x900, View 03 3-Scenario Comparison Ledger with strategy header, Unserved Energy row & labeled Cost Bar Chart)
+- `docs/screenshots/desktop_04_alarms.png` (1440x900, View 04 Causal SCADA Alarm Log showing 1 active CRITICAL alarm at 11:30)
+- `docs/screenshots/desktop_04_alarms_projected.png` (1440x900, View 04 SCADA Alarm Log with Show Projected (> 11:30) enabled)
+- `docs/screenshots/desktop_drawer_faults.png` (1440x900, Collapsible Control & Fault Injection Drawer + Outage Fairness Banner)
 - `docs/screenshots/desktop_specs_modal.png` (1440x900, Engineering Transparency Modal with equations and author links)
-- `docs/screenshots/mobile_01_operations.png` (390x844, Mobile Operations + Vertical IEC 60617 Single-Line Diagram)
+- `docs/screenshots/mobile_01_operations.png` (390x844, Mobile Operations + Vertical IEC 60617 Single-Line Diagram, 0 KPI truncation/overflow)
 - `docs/screenshots/mobile_02_curves.png` (390x844, Mobile 24h Curves with responsive X-axis spacing)
 - `docs/screenshots/mobile_03_comparison.png` (390x844, Mobile 3-Scenario Comparison Ledger + Cost Bar Chart)
 - `docs/screenshots/mobile_04_alarms.png` (390x844, Mobile SCADA Alarm Log)

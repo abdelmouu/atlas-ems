@@ -186,7 +186,7 @@ export const SingleLineDesktopSvg: React.FC<SingleLineDesktopSvgProps> = ({
 
   return (
     <svg
-      viewBox="0 0 960 440"
+      viewBox="-16 0 992 440"
       className="w-full h-auto block select-none bg-instrument"
       role="img"
       aria-label={t.scada.diagramTitle}
@@ -203,15 +203,15 @@ export const SingleLineDesktopSvg: React.FC<SingleLineDesktopSvgProps> = ({
       </defs>
 
       {/* Subtle engineering grid canvas */}
-      <rect x="0" y="0" width="960" height="440" fill="#FFFFFF" />
-      <rect x="0" y="0" width="960" height="440" fill="url(#scada-grid-desktop)" />
+      <rect x="-16" y="0" width="992" height="440" fill="#FFFFFF" />
+      <rect x="-16" y="0" width="992" height="440" fill="url(#scada-grid-desktop)" />
 
-      {/* Top-Left Substation Telemetry Nameplate (x: 18..296, y: 18..116) */}
+      {/* Top-Left Substation Telemetry Nameplate (x: 16..292, y: 18..114; 32px left margin) */}
       <g>
-        <rect x="18" y="18" width="276" height="96" fill="#F5F7F9" stroke="#C4CDD6" strokeWidth="1" />
-        <rect x="18" y="18" width="276" height="22" fill="#DCE2E8" stroke="#C4CDD6" strokeWidth="1" />
+        <rect x="16" y="18" width="276" height="96" fill="#F5F7F9" stroke="#C4CDD6" strokeWidth="1" />
+        <rect x="16" y="18" width="276" height="22" fill="#DCE2E8" stroke="#C4CDD6" strokeWidth="1" />
         <text
-          x="28"
+          x="26"
           y="33"
           fill="#14191F"
           fontSize="10.5"
@@ -467,7 +467,7 @@ export const SingleLineDesktopSvg: React.FC<SingleLineDesktopSvgProps> = ({
             ? `${t.kpi.overshoot}: +${(step.gridImportKw - site.subscribedPowerKw).toFixed(1)} kW`
             : step.isIslanded
               ? 'CB-01 TRIPPED | 0.0 kW'
-              : `${t.badges.normal} (<=${site.subscribedPowerKw} kW)`}
+              : `${t.badges.normal} (≤ ${site.subscribedPowerKw} kW)`}
         </text>
       </g>
 
@@ -620,26 +620,26 @@ export const SingleLineDesktopSvg: React.FC<SingleLineDesktopSvgProps> = ({
           {t.scada.pvArrayLabel} ({site.pvDcCapacityKwp} kWp)
         </text>
 
-        {/* PV Telemetry Box (left of PV_X: x=18..176, y=262..362) */}
-        <rect x="18" y="262" width="158" height="100" fill="#F5F7F9" stroke="#C4CDD6" strokeWidth="1" />
-        <rect x="18" y="262" width="158" height="20" fill="#DCE2E8" stroke="#C4CDD6" strokeWidth="1" />
-        <text x="26" y="276" fill="#14191F" fontSize="10" fontWeight="700" fontFamily="'Space Grotesk', sans-serif">
+        {/* PV Telemetry Box (left of PV_X: x=16..176, y=262..362; 32px left margin) */}
+        <rect x="16" y="262" width="160" height="100" fill="#F5F7F9" stroke="#C4CDD6" strokeWidth="1" />
+        <rect x="16" y="262" width="160" height="20" fill="#DCE2E8" stroke="#C4CDD6" strokeWidth="1" />
+        <text x="24" y="276" fill="#14191F" fontSize="10" fontWeight="700" fontFamily="'Space Grotesk', sans-serif">
           SOLAR PV
         </text>
         <text x="168" y="276" textAnchor="end" fill="#D97706" fontSize="9.5" fontWeight="700" fontFamily="'IBM Plex Mono', monospace">
           {step.pvCurtailedKw > 0.1 ? t.badges.curtailed : pvActive ? 'GEN' : t.badges.idle}
         </text>
-        <text x="26" y="304" fill="#14191F" fontSize="16" fontWeight="600" fontFamily="'IBM Plex Mono', monospace">
+        <text x="24" y="304" fill="#14191F" fontSize="16" fontWeight="600" fontFamily="'IBM Plex Mono', monospace">
           {step.pvUsedKw.toFixed(1)} kW
         </text>
-        <text x="26" y="322" fill="#4B5663" fontSize="10" fontFamily="'IBM Plex Mono', monospace">
-          G: {step.effectiveIrradianceWm2.toFixed(0)} W/m2
+        <text x="24" y="322" fill="#4B5663" fontSize="10" fontFamily="'IBM Plex Mono', monospace">
+          G: {step.effectiveIrradianceWm2.toFixed(0)} W/m²
         </text>
-        <text x="26" y="338" fill="#4B5663" fontSize="10" fontFamily="'IBM Plex Mono', monospace">
-          Tcell: {step.cellTempC.toFixed(1)} C
+        <text x="24" y="338" fill="#4B5663" fontSize="10" fontFamily="'IBM Plex Mono', monospace">
+          Tcell: {step.cellTempC.toFixed(1)} °C
         </text>
         <text
-          x="26"
+          x="24"
           y="354"
           fill={step.pvCurtailedKw > 0.1 ? '#7E22CE' : '#4B5663'}
           fontSize="10"
@@ -787,7 +787,7 @@ export const SingleLineDesktopSvg: React.FC<SingleLineDesktopSvgProps> = ({
           {t.kpi.efc}: {step.cumulativeEfc.toFixed(2)} cyc
         </text>
         <text x="312" y="354" fill="#4B5663" fontSize="9.5" fontFamily="'IBM Plex Mono', monospace">
-          Max: +/-{site.bessMaxPowerKw} kW
+          Max: ±{site.bessMaxPowerKw} kW
         </text>
       </g>
 
@@ -874,7 +874,7 @@ export const SingleLineDesktopSvg: React.FC<SingleLineDesktopSvgProps> = ({
           fontSize="10"
           fontFamily="'IBM Plex Mono', monospace"
         >
-          3~ 400V
+          3~ 400 V
         </text>
         <text
           x={LOAD_X}
@@ -888,26 +888,26 @@ export const SingleLineDesktopSvg: React.FC<SingleLineDesktopSvgProps> = ({
           {t.scada.industrialLoadLabel}
         </text>
 
-        {/* Load Telemetry Box (right of LOAD_X: x=790..944, y=262..362) */}
+        {/* Load Telemetry Box (right of LOAD_X: x=784..944, y=262..362; 32px right margin) */}
         <rect
-          x="790"
+          x="784"
           y="262"
-          width="154"
+          width="160"
           height="100"
           fill="#F5F7F9"
           stroke={isLoadShed ? '#DC2626' : '#C4CDD6'}
           strokeWidth={isLoadShed ? 1.5 : 1}
         />
         <rect
-          x="790"
+          x="784"
           y="262"
-          width="154"
+          width="160"
           height="20"
           fill={isLoadShed ? '#FEE2E2' : '#DCE2E8'}
           stroke="#C4CDD6"
           strokeWidth="1"
         />
-        <text x="798" y="276" fill="#14191F" fontSize="10" fontWeight="700" fontFamily="'Space Grotesk', sans-serif">
+        <text x="792" y="276" fill="#14191F" fontSize="10" fontWeight="700" fontFamily="'Space Grotesk', sans-serif">
           PLANT LOAD
         </text>
         <text
@@ -921,14 +921,14 @@ export const SingleLineDesktopSvg: React.FC<SingleLineDesktopSvgProps> = ({
         >
           {isLoadShed ? t.badges.shedding : t.badges.normal}
         </text>
-        <text x="798" y="304" fill="#14191F" fontSize="16" fontWeight="600" fontFamily="'IBM Plex Mono', monospace">
+        <text x="792" y="304" fill="#14191F" fontSize="16" fontWeight="600" fontFamily="'IBM Plex Mono', monospace">
           {step.loadServedKw.toFixed(1)} kW
         </text>
-        <text x="798" y="324" fill="#4B5663" fontSize="10" fontFamily="'IBM Plex Mono', monospace">
+        <text x="792" y="324" fill="#4B5663" fontSize="10" fontFamily="'IBM Plex Mono', monospace">
           Dem: {step.loadDemandKw.toFixed(1)} kW
         </text>
         <text
-          x="798"
+          x="792"
           y="340"
           fill={isLoadShed ? '#DC2626' : '#4B5663'}
           fontSize="10"
@@ -937,7 +937,7 @@ export const SingleLineDesktopSvg: React.FC<SingleLineDesktopSvgProps> = ({
         >
           {t.kpi.loadShed}: {step.loadShedKw.toFixed(1)} kW
         </text>
-        <text x="798" y="354" fill="#4B5663" fontSize="9.5" fontFamily="'IBM Plex Mono', monospace">
+        <text x="792" y="354" fill="#4B5663" fontSize="9.5" fontFamily="'IBM Plex Mono', monospace">
           {(step.loadServedKw / site.powerFactor).toFixed(0)} kVA
         </text>
       </g>
