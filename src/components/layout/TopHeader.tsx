@@ -1,5 +1,5 @@
 import React from 'react';
-import { BookOpen, SlidersHorizontal } from 'lucide-react';
+import { BookOpen, Compass, SlidersHorizontal } from 'lucide-react';
 import { PresetId } from '../../engine/types';
 import { Language, Translations } from '../../i18n/translations';
 
@@ -15,6 +15,7 @@ interface TopHeaderProps {
   hasCriticalFault: boolean;
   lang: Language;
   onSetLang: (lang: Language) => void;
+  onOpenGuide: () => void;
   onOpenSpecs: () => void;
   onToggleDrawer: () => void;
   isDrawerOpen: boolean;
@@ -31,6 +32,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   hasCriticalFault,
   lang,
   onSetLang,
+  onOpenGuide,
   onOpenSpecs,
   onToggleDrawer,
   isDrawerOpen,
@@ -54,10 +56,10 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
   return (
     <>
       <header className="bg-surface border-b border-border-strong sticky top-0 z-20">
-        <div className="max-w-[1480px] mx-auto px-3 py-2 flex items-center justify-between gap-2">
+        <div className="max-w-[1480px] mx-auto px-2.5 sm:px-3 py-2 flex items-center justify-between gap-1.5 sm:gap-2">
           {/* Left: Industrial brand badge + site + grid status pill */}
-          <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <div className="w-6 h-6 bg-text-primary text-instrument flex items-center justify-center font-bold text-xs tracking-tight border border-text-primary">
                 AE
               </div>
@@ -72,7 +74,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             </span>
 
             <span
-              className={`tabular-nums-mono text-[10px] font-semibold px-2 py-0.5 border tracking-wide shrink-0 ${
+              className={`tabular-nums-mono text-[9.5px] sm:text-[10px] font-semibold px-1.5 sm:px-2 py-0.5 border tracking-wide shrink-0 whitespace-nowrap ${
                 isIslanded
                   ? 'bg-[#FEE2E2] text-critical border-critical'
                   : 'bg-[#DCFCE7] text-ok border-ok'
@@ -112,8 +114,8 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
             })}
           </nav>
 
-          {/* Right: EN|FR Toggle + Specs + Controls/Faults Drawer Toggle */}
-          <div className="flex items-center gap-1.5 shrink-0">
+          {/* Right: EN|FR Toggle + Guide + Specs + Controls/Faults Drawer Toggle */}
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <div
               className="flex items-center border border-border-strong bg-instrument"
               role="group"
@@ -122,7 +124,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               <button
                 type="button"
                 onClick={() => onSetLang('en')}
-                className={`px-2 py-1 text-[11px] font-semibold tabular-nums-mono ${
+                className={`px-1.5 sm:px-2 py-1 text-[10.5px] sm:text-[11px] font-semibold tabular-nums-mono ${
                   lang === 'en'
                     ? 'bg-text-primary text-instrument'
                     : 'text-text-secondary hover:text-text-primary'
@@ -133,7 +135,7 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               <button
                 type="button"
                 onClick={() => onSetLang('fr')}
-                className={`px-2 py-1 text-[11px] font-semibold tabular-nums-mono ${
+                className={`px-1.5 sm:px-2 py-1 text-[10.5px] sm:text-[11px] font-semibold tabular-nums-mono ${
                   lang === 'fr'
                     ? 'bg-text-primary text-instrument'
                     : 'text-text-secondary hover:text-text-primary'
@@ -145,8 +147,19 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
 
             <button
               type="button"
+              onClick={onOpenGuide}
+              aria-label={t.header.guide}
+              className="p-1 sm:px-2 sm:py-1 text-xs font-semibold bg-instrument border border-border-subtle text-text-secondary hover:text-text-primary hover:border-border-strong hover:bg-header-strip flex items-center gap-1"
+            >
+              <Compass className="w-3.5 h-3.5" />
+              <span className="hidden lg:inline">{t.header.guide}</span>
+            </button>
+
+            <button
+              type="button"
               onClick={onOpenSpecs}
-              className="px-2.5 py-1 text-xs font-semibold bg-instrument border border-border-strong text-text-primary hover:bg-header-strip flex items-center gap-1.5"
+              aria-label={t.header.specs}
+              className="p-1 sm:px-2.5 sm:py-1 text-xs font-semibold bg-instrument border border-border-strong text-text-primary hover:bg-header-strip flex items-center gap-1.5"
             >
               <BookOpen className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">{t.header.specs}</span>
@@ -156,7 +169,8 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
               type="button"
               onClick={onToggleDrawer}
               aria-expanded={isDrawerOpen}
-              className={`px-2.5 py-1 text-xs font-semibold border flex items-center gap-1.5 ${
+              aria-label={t.header.controls}
+              className={`px-1.5 py-1 sm:px-2.5 text-xs font-semibold border flex items-center gap-1 sm:gap-1.5 ${
                 isDrawerOpen
                   ? 'bg-text-primary text-instrument border-text-primary'
                   : 'bg-instrument text-text-primary border-border-strong hover:bg-header-strip'

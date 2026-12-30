@@ -62,27 +62,17 @@ export const SpecsModal: React.FC<SpecsModalProps> = ({ isOpen, onClose, t }) =>
           ))}
         </div>
 
-        {/* Subtle author footer per spec */}
+        {/* Subtle author footer: LinkedIn only */}
         <footer className="px-4 py-2.5 bg-surface border-t border-border-strong flex flex-wrap items-center justify-between gap-2 text-[11px] text-text-secondary">
           <span className="font-medium text-text-primary">{t.specs.footerCredit}</span>
-          <div className="flex items-center gap-3 tabular-nums-mono">
+          <div className="flex items-center tabular-nums-mono">
             <a
-              href="https://linkedin.com/in/abdallah-moumni"
+              href="https://www.linkedin.com/in/abdallah-moumni"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-grid hover:underline"
             >
               <span>LinkedIn</span>
-              <ExternalLink className="w-3 h-3" />
-            </a>
-            <span className="text-border-strong">|</span>
-            <a
-              href="https://github.com/abdelmouu"
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 text-grid hover:underline"
-            >
-              <span>GitHub</span>
               <ExternalLink className="w-3 h-3" />
             </a>
           </div>

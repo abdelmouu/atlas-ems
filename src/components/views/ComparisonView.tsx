@@ -77,6 +77,26 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({ comparison, t })
     p.costBreakdown.exportCreditMad > 0.01 ||
     e.costBreakdown.exportCreditMad > 0.01;
 
+  const formatSignedDelta = (delta: number, decimals: number, unit: string, invertGood = true) => {
+    if (Math.abs(delta) < 0.005) {
+      return { text: `${fmt(0, decimals)} ${unit}`, tone: 'neutral' as const };
+    }
+    const isReduction = delta > 0;
+    const sign = isReduction ? '-' : '+';
+    const tone = invertGood
+      ? isReduction
+        ? ('ok' as const)
+        : ('critical' as const)
+      : isReduction
+        ? ('critical' as const)
+        : ('ok' as const);
+    return { text: `${sign}${fmt(Math.abs(delta), decimals)} ${unit}`, tone };
+  };
+
+  const rawDelta = formatSignedDelta(rawSavingsMad, 2, 'MAD');
+  const peakDelta = formatSignedDelta(peakReductionKw, 1, 'kW');
+  const penaltyDelta = formatSignedDelta(penaltySavingsMad, 2, 'MAD/mo');
+
   const rows: LedgerRow[] = [
     {
       id: 'raw-bill',
@@ -84,8 +104,8 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({ comparison, t })
       gridVal: `${fmt(g.dailyEnergyCostMad, 2)} MAD`,
       pvVal: `${fmt(p.dailyEnergyCostMad, 2)} MAD`,
       emsVal: `${fmt(e.dailyEnergyCostMad, 2)} MAD`,
-      deltaVal: `${rawSavingsMad >= 0 ? '-' : '+'}${fmt(Math.abs(rawSavingsMad), 2)} MAD`,
-      deltaTone: rawSavingsMad >= 0 ? 'ok' : 'critical',
+      deltaVal: rawDelta.text,
+      deltaTone: rawDelta.tone,
     },
     {
       id: 'final-soc',
@@ -93,7 +113,10 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({ comparison, t })
       gridVal: '--',
       pvVal: '--',
       emsVal: `${fmt(e.finalSocPct, 1)}%`,
-      deltaVal: `${e.storedEnergyDeltaKwh >= 0 ? '+' : ''}${fmt(e.storedEnergyDeltaKwh, 1)} kWh`,
+      deltaVal:
+        Math.abs(e.storedEnergyDeltaKwh) < 0.05
+          ? '0.0 kWh'
+          : `${e.storedEnergyDeltaKwh > 0 ? '+' : '-'}${fmt(Math.abs(e.storedEnergyDeltaKwh), 1)} kWh`,
       deltaTone: 'neutral',
     },
     {
@@ -101,8 +124,14 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({ comparison, t })
       label: t.comparison.rows.storedEnergyValuation,
       gridVal: '0.00 MAD',
       pvVal: '0.00 MAD',
-      emsVal: `${e.storedEnergyValuationMad >= 0 ? '+' : ''}${fmt(e.storedEnergyValuationMad, 2)} MAD`,
-      deltaVal: `${e.storedEnergyValuationMad >= 0 ? '+' : ''}${fmt(e.storedEnergyValuationMad, 2)} MAD`,
+      emsVal:
+        Math.abs(e.storedEnergyValuationMad) < 0.005
+          ? '0.00 MAD'
+          : `${e.storedEnergyValuationMad > 0 ? '+' : '-'}${fmt(Math.abs(e.storedEnergyValuationMad), 2)} MAD`,
+      deltaVal:
+        Math.abs(e.storedEnergyValuationMad) < 0.005
+          ? '0.00 MAD'
+          : `${e.storedEnergyValuationMad > 0 ? '+' : '-'}${fmt(Math.abs(e.storedEnergyValuationMad), 2)} MAD`,
       deltaTone: 'neutral',
     },
     {
@@ -111,8 +140,11 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({ comparison, t })
       gridVal: `${fmt(g.socAdjustedNetDailyCostMad, 2)} MAD`,
       pvVal: `${fmt(p.socAdjustedNetDailyCostMad, 2)} MAD`,
       emsVal: `${fmt(e.socAdjustedNetDailyCostMad, 2)} MAD`,
-      deltaVal: `${adjSavingsMad >= 0 ? '-' : '+'}${fmt(Math.abs(adjSavingsMad), 2)} MAD (${g.socAdjustedNetDailyCostMad > 0 ? fmt((adjSavingsMad / g.socAdjustedNetDailyCostMad) * 100, 1) : '0.0'}%)`,
-      deltaTone: adjSavingsMad >= 0 ? 'ok' : 'critical',
+      deltaVal:
+        Math.abs(adjSavingsMad) < 0.005
+          ? '0.00 MAD (0.0%)'
+          : `${adjSavingsMad > 0 ? '-' : '+'}${fmt(Math.abs(adjSavingsMad), 2)} MAD (${g.socAdjustedNetDailyCostMad > 0 ? fmt((adjSavingsMad / g.socAdjustedNetDailyCostMad) * 100, 1) : '0.0'}%)`,
+      deltaTone: Math.abs(adjSavingsMad) < 0.005 ? 'neutral' : adjSavingsMad > 0 ? 'ok' : 'critical',
       highlight: true,
     },
     {
@@ -127,7 +159,7 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({ comparison, t })
       deltaVal:
         Math.abs(unservedDiffKwh) < 0.05
           ? '0.0 kWh'
-          : `${unservedDiffKwh > 0 ? '+' : ''}${fmt(unservedDiffKwh, 1)} kWh`,
+          : `${unservedDiffKwh > 0 ? '+' : '-'}${fmt(Math.abs(unservedDiffKwh), 1)} kWh`,
       deltaTone:
         unservedDiffKwh < -0.05 ? 'ok' : unservedDiffKwh > 0.05 ? 'critical' : 'neutral',
     },
@@ -137,8 +169,8 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({ comparison, t })
       gridVal: `${fmt(g.peakGridImportKw, 1)} kW`,
       pvVal: `${fmt(p.peakGridImportKw, 1)} kW`,
       emsVal: `${fmt(e.peakGridImportKw, 1)} kW`,
-      deltaVal: `${peakReductionKw >= 0 ? '-' : '+'}${fmt(Math.abs(peakReductionKw), 1)} kW`,
-      deltaTone: peakReductionKw > 0 ? 'ok' : 'neutral',
+      deltaVal: peakDelta.text,
+      deltaTone: peakDelta.tone,
     },
     {
       id: 'monthly-penalty',
@@ -146,13 +178,15 @@ export const ComparisonView: React.FC<ComparisonViewProps> = ({ comparison, t })
       gridVal: `${fmt(g.triggeredMonthlyOvershootPenaltyMad, 2)} MAD/mo`,
       pvVal: `${fmt(p.triggeredMonthlyOvershootPenaltyMad, 2)} MAD/mo`,
       emsVal: `${fmt(e.triggeredMonthlyOvershootPenaltyMad, 2)} MAD/mo`,
-      deltaVal: `${penaltySavingsMad >= 0 ? '-' : '+'}${fmt(Math.abs(penaltySavingsMad), 2)} MAD/mo`,
+      deltaVal: penaltyDelta.text,
       deltaTone:
-        e.triggeredMonthlyOvershootPenaltyMad === 0 && g.triggeredMonthlyOvershootPenaltyMad > 0
-          ? 'ok'
-          : e.triggeredMonthlyOvershootPenaltyMad > 0
-            ? 'critical'
-            : 'neutral',
+        Math.abs(penaltySavingsMad) < 0.005
+          ? 'neutral'
+          : e.triggeredMonthlyOvershootPenaltyMad === 0 && g.triggeredMonthlyOvershootPenaltyMad > 0
+            ? 'ok'
+            : penaltySavingsMad > 0
+              ? 'ok'
+              : 'critical',
       separateRow: true,
     },
     {

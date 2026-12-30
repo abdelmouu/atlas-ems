@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ControlDrawer } from './components/layout/ControlDrawer';
+import { FooterBar } from './components/layout/FooterBar';
 import { PlaybackBar, PlaybackSpeed } from './components/layout/PlaybackBar';
 import { SpecsModal } from './components/layout/SpecsModal';
 import { TopHeader, ViewTab } from './components/layout/TopHeader';
@@ -7,6 +8,7 @@ import { AlarmsView } from './components/views/AlarmsView';
 import { ComparisonView } from './components/views/ComparisonView';
 import { CurvesView } from './components/views/CurvesView';
 import { OperationsView } from './components/views/OperationsView';
+import { WelcomeView } from './components/views/WelcomeView';
 import { buildTelemetryCsv } from './engine/csvExporter';
 import { createFaultEvent } from './engine/faultManager';
 import { runThreeScenarioComparison } from './engine/simulator';
@@ -33,6 +35,10 @@ const SPEED_INTERVAL_MS: Record<PlaybackSpeed, number> = {
 
 export default function App() {
   const { lang, setLang, t } = useI18n('en');
+
+  // Welcome briefing gate (pauses clock until launched; Guide re-opens without resetting state)
+  const [showWelcome, setShowWelcome] = useState<boolean>(true);
+  const [hasLaunchedOnce, setHasLaunchedOnce] = useState<boolean>(false);
 
   // Navigation & overlay state
   const [activeTab, setActiveTab] = useState<ViewTab>('operations');
@@ -71,17 +77,29 @@ export default function App() {
   );
 
   const activeSimulation = comparison.atlasEms;
-  const currentStep = activeSimulation.steps[currentStepIndex] ?? activeSimulation.steps[BOOT_STEP_INDEX];
+  const currentStep =
+    activeSimulation.steps[currentStepIndex] ?? activeSimulation.steps[BOOT_STEP_INDEX];
 
-  // Zero-lag playback loop
+  // Zero-lag playback loop (paused while Welcome briefing is visible so clock never drifts)
   useEffect(() => {
-    if (!isPlaying) return;
+    if (showWelcome || !isPlaying) return;
     const intervalMs = SPEED_INTERVAL_MS[speed];
     const timer = window.setInterval(() => {
       setCurrentStepIndex((prev) => (prev + 1) % STEPS_PER_DAY);
     }, intervalMs);
     return () => window.clearInterval(timer);
-  }, [isPlaying, speed]);
+  }, [showWelcome, isPlaying, speed]);
+
+  const handleLaunchFromWelcome = useCallback(() => {
+    if (!hasLaunchedOnce) {
+      setHasLaunchedOnce(true);
+      setCurrentStepIndex(BOOT_STEP_INDEX);
+      setIsPlaying(true);
+      setSpeed(1);
+      setActiveTab('operations');
+    }
+    setShowWelcome(false);
+  }, [hasLaunchedOnce]);
 
   const handleToggleFault = useCallback(
     (type: FaultType) => {
@@ -153,6 +171,18 @@ export default function App() {
     [faults]
   );
 
+  if (showWelcome) {
+    return (
+      <WelcomeView
+        lang={lang}
+        onSetLang={setLang}
+        onLaunch={handleLaunchFromWelcome}
+        isReturningGuide={hasLaunchedOnce}
+        t={t}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-canvas text-text-primary flex flex-col">
       <TopHeader
@@ -165,6 +195,7 @@ export default function App() {
         hasCriticalFault={hasCriticalFault}
         lang={lang}
         onSetLang={setLang}
+        onOpenGuide={() => setShowWelcome(true)}
         onOpenSpecs={() => setIsSpecsOpen(true)}
         onToggleDrawer={() => setIsDrawerOpen((prev) => !prev)}
         isDrawerOpen={isDrawerOpen}
@@ -216,6 +247,8 @@ export default function App() {
           />
         )}
       </main>
+
+      <FooterBar t={t} />
 
       <ControlDrawer
         isOpen={isDrawerOpen}

@@ -18,6 +18,7 @@ export interface Translations {
     alarms: string;
   };
   header: {
+    guide: string;
     specs: string;
     controls: string;
     activeFaults: string;
@@ -233,6 +234,39 @@ export interface Translations {
     };
     footerCredit: string;
   };
+  footer: {
+    developedBy: string;
+  };
+  welcome: {
+    subtitle: string;
+    skipToSimulator: string;
+    returnToSimulator: string;
+    stepOf: string;
+    back: string;
+    nextStrategies: string;
+    nextWalkthrough: string;
+    launchNow: string;
+    launchConsole: string;
+    step1: {
+      eyebrow: string;
+      headline: string;
+      description: string;
+      chips: Array<{ value: string; sub: string }>;
+      svgCaption: string;
+    };
+    step2: {
+      title: string;
+      subtitle: string;
+      cards: Array<{ name: string; metric: string; desc: string }>;
+      tariffTitle: string;
+      tariffCaption: string;
+    };
+    step3: {
+      title: string;
+      subtitle: string;
+      cards: Array<{ code: string; title: string; desc: string }>;
+    };
+  };
 }
 
 export const TRANSLATIONS: Record<Language, Translations> = {
@@ -242,18 +276,19 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     gridStatusOnline: 'ONLINE 22 kV',
     gridStatusIslanded: 'ISLANDED',
     tabs: {
-      operations: '01 Operations',
-      curves: '02 24h Curves',
-      comparison: '03 ROI & Comparison',
-      alarms: '04 Alarms',
+      operations: 'Operations',
+      curves: '24h Curves',
+      comparison: 'ROI & Comparison',
+      alarms: 'Alarms',
     },
     tabsShort: {
-      operations: '01 Ops',
-      curves: '02 Curves',
-      comparison: '03 ROI',
-      alarms: '04 Alarms',
+      operations: 'Operations',
+      curves: 'Curves',
+      comparison: 'ROI',
+      alarms: 'Alarms',
     },
     header: {
+      guide: 'Guide',
       specs: 'Specs',
       controls: 'Controls / Faults',
       activeFaults: 'Active Faults',
@@ -495,6 +530,80 @@ export const TRANSLATIONS: Record<Language, Translations> = {
       },
       footerCredit: 'Engineered by Abdallah Moumni',
     },
+    footer: {
+      developedBy: 'Developed by ',
+    },
+    welcome: {
+      subtitle: 'SCADA & EMS',
+      skipToSimulator: 'Skip to Simulator',
+      returnToSimulator: 'Return to Simulator',
+      stepOf: 'STEP',
+      back: 'Back',
+      nextStrategies: 'Next: Strategies & Tariffs',
+      nextWalkthrough: 'Next: What to Try',
+      launchNow: 'Launch Simulator Now',
+      launchConsole: 'Launch Live SCADA Console',
+      step1: {
+        eyebrow: 'INDUSTRIAL ENERGY MANAGEMENT SIMULATOR',
+        headline: 'Simulate solar, battery storage, and 22 kV grid dispatch in real time.',
+        description:
+          'AtlasEMS models a 24-hour Moroccan C&I facility on a 15-minute physics engine with NOCT thermal derating, ONEE Medium Voltage tariffs, Law 82-21 rules, and live islanding faults.',
+        chips: [
+          { value: '500 kWp PV', sub: 'NOCT Thermal' },
+          { value: '400 kWh BESS', sub: '90% RTE, ±200 kW' },
+          { value: '22 kV ONEE MT', sub: '350 kW Limit' },
+          { value: '96 x 15 min', sub: 'Strict Conservation' },
+        ],
+        svgCaption: 'LIVE IEC 60617 SINGLE-LINE TELEMETRY | RESIDUAL < 1e-6 kW',
+      },
+      step2: {
+        title: 'Three Control Strategies & Real Moroccan Grid Pricing',
+        subtitle:
+          'Every strategy solves the full 96-step power balance synchronously in under 5 ms with zero approximation.',
+        cards: [
+          {
+            name: 'Self-Consumption',
+            metric: 'PV -> LOAD -> BESS',
+            desc: 'Solar powers the plant first, midday surplus charges BESS, and stored energy covers evening deficit.',
+          },
+          {
+            name: 'Peak Shaving',
+            metric: 'GRID IMPORT ≤ 350 kW',
+            desc: 'Reserves BESS capacity to cap grid import strictly ≤ 350 kW and eliminate the 1.5x ONEE monthly overshoot penalty.',
+          },
+          {
+            name: 'Tariff Arbitrage TOU',
+            metric: 'HC 0.71 -> HPT 1.36 MAD',
+            desc: 'Pre-charges in Off-Peak with solar-surplus lookahead and discharges aggressively during Peak (HPT) hours.',
+          },
+        ],
+        tariffTitle: '24-Hour ONEE Medium Voltage Tariff Schedule (Winter 2026 TTC, 20% VAT)',
+        tariffCaption:
+          'Optional Law 82-21 / ANRE Decision 04/26 surplus export toggle: 0.18 MAD/kWh (HC/HP) and 0.21 MAD/kWh (HPT) up to the 20% cumulative daily energy cap.',
+      },
+      step3: {
+        title: 'Explore the Live SCADA Console',
+        subtitle:
+          'The simulator opens at 11:30 midday peak solar with active BESS charging so every power flow is live immediately.',
+        cards: [
+          {
+            code: 'A',
+            title: 'Inject Live Faults & Islanding',
+            desc: 'Open Controls / Faults, trigger Grid Outage, and watch CB-01 trip open while BESS carries the plant and sheds non-critical load at 15% SoC.',
+          },
+          {
+            code: 'B',
+            title: 'Inspect 24h Curves & Thermal Model',
+            desc: 'Switch strategies live to compare curtailment, NOCT cell temperature, and peak shaving against the 350 kW subscribed line.',
+          },
+          {
+            code: 'C',
+            title: 'Audit 3-Scenario Physics ROI & CSV',
+            desc: 'Compare Grid Only, PV Only, and AtlasEMS with SoC-adjusted net cost, separated monthly overshoot penalty, and 96-step Excel CSV export.',
+          },
+        ],
+      },
+    },
   },
   fr: {
     appName: 'AtlasEMS',
@@ -502,18 +611,19 @@ export const TRANSLATIONS: Record<Language, Translations> = {
     gridStatusOnline: 'EN LIGNE 22 kV',
     gridStatusIslanded: 'ILOTE',
     tabs: {
-      operations: '01 Exploitation',
-      curves: '02 Courbes 24h',
-      comparison: '03 ROI & Comparaison',
-      alarms: '04 Alarmes',
+      operations: 'Exploitation',
+      curves: 'Courbes 24h',
+      comparison: 'Bilan & ROI',
+      alarms: 'Alarmes',
     },
     tabsShort: {
-      operations: '01 Exploit.',
-      curves: '02 Courbes',
-      comparison: '03 ROI',
-      alarms: '04 Alarmes',
+      operations: 'Exploitation',
+      curves: 'Courbes',
+      comparison: 'ROI',
+      alarms: 'Alarmes',
     },
     header: {
+      guide: 'Guide',
       specs: 'Specs',
       controls: 'Controles / Defauts',
       activeFaults: 'Defauts actifs',
@@ -754,6 +864,80 @@ export const TRANSLATIONS: Record<Language, Translations> = {
         ],
       },
       footerCredit: 'Concu par Abdallah Moumni',
+    },
+    footer: {
+      developedBy: 'Développé par ',
+    },
+    welcome: {
+      subtitle: 'SCADA & EMS',
+      skipToSimulator: 'Accéder au simulateur',
+      returnToSimulator: 'Retour au simulateur',
+      stepOf: 'ÉTAPE',
+      back: 'Retour',
+      nextStrategies: 'Suivant : Stratégies & Tarifs',
+      nextWalkthrough: 'Suivant : À tester',
+      launchNow: 'Lancer le simulateur',
+      launchConsole: 'Lancer la console SCADA',
+      step1: {
+        eyebrow: 'SIMULATEUR EMS & SCADA INDUSTRIEL',
+        headline: 'Simulez en temps réel le pilotage solaire, stockage BESS et réseau 22 kV.',
+        description:
+          'AtlasEMS modélise un site industriel marocain sur 24h par pas de 15 min avec modèle thermique NOCT, tarifs ONEE Moyenne Tension, Loi 82-21 et gestion des pannes en îlotage.',
+        chips: [
+          { value: '500 kWc PV', sub: 'Thermique NOCT' },
+          { value: '400 kWh BESS', sub: '90% RTE, ±200 kW' },
+          { value: '22 kV ONEE MT', sub: 'Limite 350 kW' },
+          { value: '96 x 15 min', sub: 'Bilan strict' },
+        ],
+        svgCaption: 'TÉLÉMÉTRIE UNIFILAIRE IEC 60617 | RÉSIDU < 1e-6 kW',
+      },
+      step2: {
+        title: 'Trois stratégies EMS et tarification ONEE Moyenne Tension',
+        subtitle:
+          'Chaque stratégie résout le bilan de puissance complet sur 96 pas en moins de 5 ms sans approximation.',
+        cards: [
+          {
+            name: 'Autoconsommation',
+            metric: 'PV -> CHARGE -> BESS',
+            desc: 'Le solaire alimente le site en priorité, le surplus charge la BESS et le stockage couvre le déficit du soir.',
+          },
+          {
+            name: 'Écrêtage de pointe',
+            metric: 'SOUTIRAGE ≤ 350 kW',
+            desc: 'Réserve la capacité BESS pour plafonner le soutirage réseau ≤ 350 kW et éliminer la pénalité ONEE 1.5x.',
+          },
+          {
+            name: 'Arbitrage tarifaire TOU',
+            metric: 'HC 0.71 -> HPT 1.36 MAD',
+            desc: 'Précharge en Heures Creuses avec anticipation du surplus solaire puis décharge prioritaire en Heures de Pointe (HPT).',
+          },
+        ],
+        tariffTitle: 'Grille Tarifaire ONEE Moyenne Tension 24h (Hiver 2026 TTC, TVA 20%)',
+        tariffCaption:
+          'Option Loi 82-21 / Décision ANRE 04/26 : rachat excédent à 0.18 MAD/kWh (HC/HP) et 0.21 MAD/kWh (HPT) dans la limite journalière de 20%.',
+      },
+      step3: {
+        title: 'Explorez le poste de conduite SCADA',
+        subtitle:
+          'Le simulateur démarre à 11h30 en plein pic solaire avec charge active de la BESS pour visualiser immédiatement les flux.',
+        cards: [
+          {
+            code: 'A',
+            title: 'Injecter des défauts et îlotage',
+            desc: 'Ouvrez Controles / Defauts, déclenchez Coupure Reseau et observez CB-01 s ouvrir pendant que la BESS maintient le site jusqu au plancher 15% SoC.',
+          },
+          {
+            code: 'B',
+            title: 'Analyser courbes 24h et thermique',
+            desc: 'Basculez entre stratégies pour comparer écrêtage solaire, température cellule NOCT et écrêtage de pointe sous 350 kW.',
+          },
+          {
+            code: 'C',
+            title: 'Auditer le ROI 3 scénarios et CSV',
+            desc: 'Comparez Réseau seul, PV seul et AtlasEMS avec coût ajusté SoC, pénalité mensuelle séparée et export Excel CSV 96 pas.',
+          },
+        ],
+      },
     },
   },
 };

@@ -28,6 +28,9 @@ atlas-ems/
 │   ├── PROGRESS.md
 │   ├── BUILD_REPORT.md
 │   └── screenshots/
+│       ├── desktop_00_welcome_step1.png
+│       ├── desktop_00_welcome_step2.png
+│       ├── desktop_00_welcome_step3.png
 │       ├── desktop_01_operations.png
 │       ├── desktop_02_curves.png
 │       ├── desktop_03_comparison.png
@@ -35,6 +38,7 @@ atlas-ems/
 │       ├── desktop_04_alarms_projected.png
 │       ├── desktop_drawer_faults.png
 │       ├── desktop_specs_modal.png
+│       ├── mobile_00_welcome_step1.png
 │       ├── mobile_01_operations.png
 │       ├── mobile_02_curves.png
 │       ├── mobile_03_comparison.png
@@ -61,6 +65,7 @@ atlas-ems/
 │   └── components/
 │       ├── layout/
 │       │   ├── ControlDrawer.tsx
+│       │   ├── FooterBar.tsx
 │       │   ├── PlaybackBar.tsx
 │       │   ├── SpecsModal.tsx
 │       │   └── TopHeader.tsx
@@ -75,7 +80,8 @@ atlas-ems/
 │           ├── AlarmsView.tsx
 │           ├── ComparisonView.tsx
 │           ├── CurvesView.tsx
-│           └── OperationsView.tsx
+│           ├── OperationsView.tsx
+│           └── WelcomeView.tsx
 └── tests/
     ├── emsStrategies.test.ts
     ├── faultsAndIslanding.test.ts
@@ -96,31 +102,32 @@ Exit code: 0 (0 errors, strict: true)
 ```text
  RUN  v2.1.9 /home/antigravity/abdelmouu/atlas-ems
 
- ✓ tests/physics.test.ts (12 tests) 20ms
- ✓ tests/faultsAndIslanding.test.ts (6 tests) 209ms
- ✓ tests/tariffsAndComparison.test.ts (4 tests) 41ms
- ✓ tests/emsStrategies.test.ts (5 tests) 1914ms
-   ✓ EMS Strategies, Power Conservation & Boot Requirements > enforces |balanceResidual| < 1e-6 kW, mutual exclusivity, and SoC [15%, 95%] across ALL combinations 1875ms
+ ✓ tests/physics.test.ts (12 tests) 19ms
+ ✓ tests/faultsAndIslanding.test.ts (6 tests) 284ms
+ ✓ tests/tariffsAndComparison.test.ts (4 tests) 59ms
+ ✓ tests/emsStrategies.test.ts (5 tests) 2201ms
+   ✓ EMS Strategies, Power Conservation & Boot Requirements > enforces |balanceResidual| < 1e-6 kW, mutual exclusivity, and SoC [15%, 95%] across ALL combinations 2161ms
 
  Test Files  4 passed (4)
       Tests  27 passed (27)
-   Duration  3.15s
+   Duration  3.30s
 ```
 
 ### Production Build (`npm run build`)
 ```text
 vite v6.4.6 building for production...
-✓ 2019 modules transformed.
+✓ 2021 modules transformed.
 dist/index.html                            1.11 kB | gzip:   0.55 kB
-dist/assets/index-BE_OW_ru.css            18.98 kB | gzip:   4.63 kB
-dist/assets/icons-vendor-BOHtMBIm.js       6.33 kB | gzip:   1.60 kB
-dist/assets/index-DkKNnrQJ.js            121.22 kB | gzip:  30.68 kB
+dist/assets/index-Cw6pgzLN.css            21.30 kB | gzip:   5.04 kB
+dist/assets/icons-vendor-mA-1-Zv8.js       8.52 kB | gzip:   2.06 kB
 dist/assets/react-vendor-Bem4BJOx.js     143.03 kB | gzip:  45.82 kB
+dist/assets/index-DWbhcvnz.js            147.92 kB | gzip:  36.70 kB
 dist/assets/recharts-vendor-DGJqw-67.js  429.86 kB | gzip: 115.30 kB
-✓ built in 8.19s
+✓ built in 9.64s
 ```
 
 ### Grep Compliance Audit
+- GitHub links or references (`github.com` / `github`) in `src/` and `index.html`: **0 hits**
 - Dark slate/navy themes (`slate-900`, `slate-950`, `bg-gray-900`): **0 hits**
 - Forbidden styling (`backdrop-blur`, `shadow-lg`, `shadow-xl`, `animate-pulse`): **0 hits**
 - Forbidden fonts (`Inter`, `Roboto`): **0 hits**
@@ -156,7 +163,7 @@ dist/assets/recharts-vendor-DGJqw-67.js  429.86 kB | gzip: 115.30 kB
 | AtlasEMS: Peak Shaving (Default) | 4,122.31 | 76.6% | +75.74 | 4,046.57 | -2,010.45 (-33.2%) | **350.0** | **0.00** | 90.4% | 33.1% | 220.7 | 0.32 | 1,273.7 |
 | AtlasEMS: Tariff Arbitrage | 3,893.79 | 45.0% | -14.26 | **3,908.06** | **-2,148.97 (-35.5%)** | 382.0 | 2,195.96 | 90.4% | 34.9% | 220.7 | 0.77 | 1,343.3 |
 
-*Note: Triggered Monthly Overshoot Penalty is strictly separated from the 24-hour Daily Energy Bill. During Grid Outage, Unserved Energy / Load Shed (kWh) and an explicit reliability fairness banner are displayed above the ledger.*
+*Note: Triggered Monthly Overshoot Penalty is strictly separated from the 24-hour Daily Energy Bill. Near-zero deltas (< 0.005) render cleanly as neutral `0.00`. During Grid Outage, Unserved Energy / Load Shed (kWh) and an explicit reliability fairness banner are displayed above the ledger.*
 
 ---
 
@@ -166,18 +173,22 @@ Verified against live production build (`vite preview --host 127.0.0.1 --port 41
 - **Console errors:** `0`
 - **Recharts warnings:** `0`
 - **Uncaught page errors:** `0`
-- **Horizontal overflow:** `0 px` on both Desktop (`1440x900`) and Mobile (`390x844`), `0` truncated mobile KPI headers, `0` mobile KPI card text overflows
-- **Verified interactions:** Boot active playback at `11:30` (`CHARGE`), SI `22 kV` / `°C` / `W/m²` / `±200 kW` / `≤ 350 kW` formatting, instant `EN | FR` switch preserving simulation step without reset, all 4 tabs rendering non-collapsed charts/SVGs, causal alarm log displaying strictly `1` active unacknowledged alarm at `11:30` on `Grid Outage` injection (`Show Projected (> 11:30)` toggle revealing muted dashed `PROJECTED` rows without inflating unacknowledged badge), outage fairness banner + `Unserved Energy / Load Shed (kWh)` row on Comparison view, and `SpecsModal` displaying equations and author footer.
+- **Horizontal overflow:** `0 px` on both Desktop (`1440x900`) and Mobile (`390x844`), `0` truncated mobile nav tabs or KPI headers, `33.9 px` EN / `21.5 px` FR mobile header clearance
+- **Verified interactions:** 3-step ANSI/ISA-101 Welcome briefing with live animated IEC 60617 substation preview SVG, keyboard `ArrowRight`/`ArrowLeft` navigation, instant `EN | FR` translation persisting into SCADA, clock strictly paused on Welcome then launching live at `11:30` (`47/96`, `CHARGE`), unnumbered desktop (`Operations`, `24h Curves`, `ROI & Comparison`, `Alarms`) and mobile (`Operations`, `Curves`, `ROI`, `Alarms`) tabs, `Guide` button reopening Welcome and returning without resetting simulation state, full-width `FooterBar` displaying `Developed by Abdallah Moumni` + LinkedIn-only link (`0` GitHub links anywhere), neutral `0.00 MAD/mo` penalty delta under `Self-Consumption`, causal alarm log with `Show Projected (> 11:30)`, and `SpecsModal` displaying equations with LinkedIn-only author link.
 
 ### Saved Screenshots
-- `docs/screenshots/desktop_01_operations.png` (1440x900, View 01 Operations + IEC 60617 Desktop Single-Line Diagram)
-- `docs/screenshots/desktop_02_curves.png` (1440x900, View 02 24h Power Dispatch with interior HC/HP/HPT band labels + SoC/0-80 °C Thermal Charts)
-- `docs/screenshots/desktop_03_comparison.png` (1440x900, View 03 3-Scenario Comparison Ledger with strategy header, Unserved Energy row & labeled Cost Bar Chart)
-- `docs/screenshots/desktop_04_alarms.png` (1440x900, View 04 Causal SCADA Alarm Log showing 1 active CRITICAL alarm at 11:30)
-- `docs/screenshots/desktop_04_alarms_projected.png` (1440x900, View 04 SCADA Alarm Log with Show Projected (> 11:30) enabled)
+- `docs/screenshots/desktop_00_welcome_step1.png` (1440x900, Welcome Step 1 + Animated Mini IEC 60617 Substation Preview SVG + FooterBar)
+- `docs/screenshots/desktop_00_welcome_step2.png` (1440x900, Welcome Step 2: Three Control Strategies & 24h ONEE MT Tariff Strip)
+- `docs/screenshots/desktop_00_welcome_step3.png` (1440x900, Welcome Step 3: Quick Walkthrough & Launch Live SCADA Console)
+- `docs/screenshots/desktop_01_operations.png` (1440x900, Operations + Unnumbered Tabs + Guide Button + IEC 60617 Single-Line Diagram + FooterBar)
+- `docs/screenshots/desktop_02_curves.png` (1440x900, 24h Power Dispatch with interior HC/HP/HPT band labels + SoC/0-80 °C Thermal Charts)
+- `docs/screenshots/desktop_03_comparison.png` (1440x900, 3-Scenario Comparison Ledger with strategy header, Unserved Energy row & labeled Cost Bar Chart)
+- `docs/screenshots/desktop_04_alarms.png` (1440x900, Causal SCADA Alarm Log showing 1 active CRITICAL alarm at 11:30)
+- `docs/screenshots/desktop_04_alarms_projected.png` (1440x900, SCADA Alarm Log with Show Projected (> 11:30) enabled)
 - `docs/screenshots/desktop_drawer_faults.png` (1440x900, Collapsible Control & Fault Injection Drawer + Outage Fairness Banner)
-- `docs/screenshots/desktop_specs_modal.png` (1440x900, Engineering Transparency Modal with equations and author links)
-- `docs/screenshots/mobile_01_operations.png` (390x844, Mobile Operations + Vertical IEC 60617 Single-Line Diagram, 0 KPI truncation/overflow)
+- `docs/screenshots/desktop_specs_modal.png` (1440x900, Engineering Transparency Modal with equations and LinkedIn-only footer)
+- `docs/screenshots/mobile_00_welcome_step1.png` (390x844, Mobile Welcome Step 1 + Mini IEC 60617 SVG + FooterBar)
+- `docs/screenshots/mobile_01_operations.png` (390x844, Mobile Operations + Unnumbered Tabs + Vertical IEC 60617 Single-Line Diagram + FooterBar)
 - `docs/screenshots/mobile_02_curves.png` (390x844, Mobile 24h Curves with responsive X-axis spacing)
 - `docs/screenshots/mobile_03_comparison.png` (390x844, Mobile 3-Scenario Comparison Ledger + Cost Bar Chart)
 - `docs/screenshots/mobile_04_alarms.png` (390x844, Mobile SCADA Alarm Log)
