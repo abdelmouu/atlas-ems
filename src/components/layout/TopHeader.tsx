@@ -2,6 +2,7 @@ import React from 'react';
 import { BookOpen, Compass, SlidersHorizontal } from 'lucide-react';
 import { PresetId } from '../../engine/types';
 import { Language, Translations } from '../../i18n/translations';
+import { AtlasLogo } from '../common/AtlasLogo';
 
 export type ViewTab = 'operations' | 'curves' | 'comparison' | 'alarms';
 
@@ -57,12 +58,10 @@ export const TopHeader: React.FC<TopHeaderProps> = ({
     <>
       <header className="bg-surface border-b border-border-strong sticky top-0 z-20">
         <div className="max-w-[1480px] mx-auto px-2.5 sm:px-3 py-2 flex items-center justify-between gap-1.5 sm:gap-2">
-          {/* Left: Industrial brand badge + site + grid status pill */}
+          {/* Left: Geometric A-Busbar logo + site + grid status pill */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
             <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-              <div className="w-6 h-6 bg-text-primary text-instrument flex items-center justify-center font-bold text-xs tracking-tight border border-text-primary">
-                AE
-              </div>
+              <AtlasLogo size={24} />
               <span className="font-bold text-sm sm:text-base tracking-tight text-text-primary">
                 {t.appName}
               </span>

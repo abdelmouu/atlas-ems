@@ -29,8 +29,7 @@ atlas-ems/
 │   ├── BUILD_REPORT.md
 │   └── screenshots/
 │       ├── desktop_00_welcome_step1.png
-│       ├── desktop_00_welcome_step2.png
-│       ├── desktop_00_welcome_step3.png
+│       ├── desktop_00_welcome_tour.png
 │       ├── desktop_01_operations.png
 │       ├── desktop_02_curves.png
 │       ├── desktop_03_comparison.png
@@ -63,6 +62,8 @@ atlas-ems/
 │   │   ├── translations.ts
 │   │   └── useI18n.ts
 │   └── components/
+│       ├── common/
+│       │   └── AtlasLogo.tsx
 │       ├── layout/
 │       │   ├── ControlDrawer.tsx
 │       │   ├── FooterBar.tsx
@@ -102,28 +103,28 @@ Exit code: 0 (0 errors, strict: true)
 ```text
  RUN  v2.1.9 /home/antigravity/abdelmouu/atlas-ems
 
- ✓ tests/physics.test.ts (12 tests) 19ms
- ✓ tests/faultsAndIslanding.test.ts (6 tests) 284ms
- ✓ tests/tariffsAndComparison.test.ts (4 tests) 59ms
- ✓ tests/emsStrategies.test.ts (5 tests) 2201ms
-   ✓ EMS Strategies, Power Conservation & Boot Requirements > enforces |balanceResidual| < 1e-6 kW, mutual exclusivity, and SoC [15%, 95%] across ALL combinations 2161ms
+ ✓ tests/physics.test.ts (12 tests) 29ms
+ ✓ tests/faultsAndIslanding.test.ts (6 tests) 354ms
+ ✓ tests/tariffsAndComparison.test.ts (4 tests) 46ms
+ ✓ tests/emsStrategies.test.ts (5 tests) 2118ms
+   ✓ EMS Strategies, Power Conservation & Boot Requirements > enforces |balanceResidual| < 1e-6 kW, mutual exclusivity, and SoC [15%, 95%] across ALL combinations 2080ms
 
  Test Files  4 passed (4)
       Tests  27 passed (27)
-   Duration  3.30s
+   Duration  4.24s
 ```
 
 ### Production Build (`npm run build`)
 ```text
 vite v6.4.6 building for production...
-✓ 2021 modules transformed.
+✓ 2022 modules transformed.
 dist/index.html                            1.11 kB | gzip:   0.55 kB
-dist/assets/index-Cw6pgzLN.css            21.30 kB | gzip:   5.04 kB
-dist/assets/icons-vendor-mA-1-Zv8.js       8.52 kB | gzip:   2.06 kB
+dist/assets/index-BNpjpa3F.css            21.33 kB | gzip:   5.05 kB
+dist/assets/icons-vendor-YxcXkNUT.js       7.26 kB | gzip:   1.75 kB
+dist/assets/index-DbSPhhMU.js            140.29 kB | gzip:  34.82 kB
 dist/assets/react-vendor-Bem4BJOx.js     143.03 kB | gzip:  45.82 kB
-dist/assets/index-DWbhcvnz.js            147.92 kB | gzip:  36.70 kB
 dist/assets/recharts-vendor-DGJqw-67.js  429.86 kB | gzip: 115.30 kB
-✓ built in 9.64s
+✓ built in 9.68s
 ```
 
 ### Grep Compliance Audit
@@ -173,22 +174,22 @@ Verified against live production build (`vite preview --host 127.0.0.1 --port 41
 - **Console errors:** `0`
 - **Recharts warnings:** `0`
 - **Uncaught page errors:** `0`
-- **Horizontal overflow:** `0 px` on both Desktop (`1440x900`) and Mobile (`390x844`), `0` truncated mobile nav tabs or KPI headers, `33.9 px` EN / `21.5 px` FR mobile header clearance
-- **Verified interactions:** 3-step ANSI/ISA-101 Welcome briefing with live animated IEC 60617 substation preview SVG, keyboard `ArrowRight`/`ArrowLeft` navigation, instant `EN | FR` translation persisting into SCADA, clock strictly paused on Welcome then launching live at `11:30` (`47/96`, `CHARGE`), unnumbered desktop (`Operations`, `24h Curves`, `ROI & Comparison`, `Alarms`) and mobile (`Operations`, `Curves`, `ROI`, `Alarms`) tabs, `Guide` button reopening Welcome and returning without resetting simulation state, full-width `FooterBar` displaying `Developed by Abdallah Moumni` + LinkedIn-only link (`0` GitHub links anywhere), neutral `0.00 MAD/mo` penalty delta under `Self-Consumption`, causal alarm log with `Show Projected (> 11:30)`, and `SpecsModal` displaying equations with LinkedIn-only author link.
+- **Horizontal overflow:** `0 px` on both Desktop (`1440x900`) and Mobile (`390x844`)
+- **Above-the-fold mobile hero:** Entire minimalist Welcome card, animated IEC 60617 SVG, `Launch Simulator` CTA (`bottom = 658.6 px <= 844 px`), and `FooterBar` fit inside a single `390x844` viewport (`docHeight = 844 px`) with zero scrolling.
+- **Verified interactions:** Geometric A-Busbar `<AtlasLogo />` mark in Welcome & TopHeader + matching favicon, minimalist visual-first hero (~20 words, zero paragraphs) + optional `Quick tour (15s)` 24h tariff bar & 3 one-line bullets, instant `EN | FR` switch, clock paused on Welcome and launching live at `11:30` (`47/96`, `CHARGE`), unnumbered tabs, `FooterBar` with `Developed by Abdallah Moumni` + LinkedIn-only link (`0` GitHub links anywhere), and causal alarm log.
 
 ### Saved Screenshots
-- `docs/screenshots/desktop_00_welcome_step1.png` (1440x900, Welcome Step 1 + Animated Mini IEC 60617 Substation Preview SVG + FooterBar)
-- `docs/screenshots/desktop_00_welcome_step2.png` (1440x900, Welcome Step 2: Three Control Strategies & 24h ONEE MT Tariff Strip)
-- `docs/screenshots/desktop_00_welcome_step3.png` (1440x900, Welcome Step 3: Quick Walkthrough & Launch Live SCADA Console)
-- `docs/screenshots/desktop_01_operations.png` (1440x900, Operations + Unnumbered Tabs + Guide Button + IEC 60617 Single-Line Diagram + FooterBar)
+- `docs/screenshots/desktop_00_welcome_step1.png` (1440x900, Minimalist Visual-First Welcome Hero + Geometric AtlasLogo + Animated IEC 60617 SVG + FooterBar)
+- `docs/screenshots/desktop_00_welcome_tour.png` (1440x900, Optional 15s Quick Tour: 24h ONEE MT Tariff Bar & 3 One-Line Bullets)
+- `docs/screenshots/desktop_01_operations.png` (1440x900, Operations + Geometric AtlasLogo + Unnumbered Tabs + IEC 60617 Single-Line Diagram + FooterBar)
 - `docs/screenshots/desktop_02_curves.png` (1440x900, 24h Power Dispatch with interior HC/HP/HPT band labels + SoC/0-80 °C Thermal Charts)
 - `docs/screenshots/desktop_03_comparison.png` (1440x900, 3-Scenario Comparison Ledger with strategy header, Unserved Energy row & labeled Cost Bar Chart)
 - `docs/screenshots/desktop_04_alarms.png` (1440x900, Causal SCADA Alarm Log showing 1 active CRITICAL alarm at 11:30)
 - `docs/screenshots/desktop_04_alarms_projected.png` (1440x900, SCADA Alarm Log with Show Projected (> 11:30) enabled)
 - `docs/screenshots/desktop_drawer_faults.png` (1440x900, Collapsible Control & Fault Injection Drawer + Outage Fairness Banner)
 - `docs/screenshots/desktop_specs_modal.png` (1440x900, Engineering Transparency Modal with equations and LinkedIn-only footer)
-- `docs/screenshots/mobile_00_welcome_step1.png` (390x844, Mobile Welcome Step 1 + Mini IEC 60617 SVG + FooterBar)
-- `docs/screenshots/mobile_01_operations.png` (390x844, Mobile Operations + Unnumbered Tabs + Vertical IEC 60617 Single-Line Diagram + FooterBar)
+- `docs/screenshots/mobile_00_welcome_step1.png` (390x844, Mobile Minimalist Welcome Hero fitting cleanly above the 844px fold with zero scrolling)
+- `docs/screenshots/mobile_01_operations.png` (390x844, Mobile Operations + Geometric AtlasLogo + Unnumbered Tabs + Vertical IEC 60617 Single-Line Diagram + FooterBar)
 - `docs/screenshots/mobile_02_curves.png` (390x844, Mobile 24h Curves with responsive X-axis spacing)
 - `docs/screenshots/mobile_03_comparison.png` (390x844, Mobile 3-Scenario Comparison Ledger + Cost Bar Chart)
 - `docs/screenshots/mobile_04_alarms.png` (390x844, Mobile SCADA Alarm Log)
